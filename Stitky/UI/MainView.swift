@@ -9,6 +9,7 @@ struct MainView: View {
     @State private var showSettings = false
     @State private var printedFlash = false
     @State private var printedCount = 0
+    @Environment(\.displayScale) private var displayScale
 
     private var result: RenderResult {
         TextRenderer.render(text, spec: settings.spec, cal: settings.calibration)
@@ -96,14 +97,18 @@ struct MainView: View {
     private func previewCard(_ r: RenderResult) -> some View {
         VStack(spacing: 10) {
             LabelPreview(canvas: r.preview,
-                         printable: printableRect(spec: settings.spec, cal: settings.calibration),
+                         lengthMM: settings.spec.lengthMM,
+                         pointsPerMM: CGFloat(PhysicalScale.pointsPerMM(model: PhysicalScale.currentModel,
+                                                                        screenScale: Double(displayScale))),
                          overflow: !r.fits && !r.isEmpty,
                          placeholder: r.isEmpty ? "Prázdný štítek" : nil)
+                .padding(.vertical, 8)
             Text(r.fits || r.isEmpty
-                 ? "Náhled 1:1 · \(settings.spec.lengthMM) × 14 mm · šrafování = nepotiskne se"
+                 ? "Skutečná velikost · \(settings.spec.lengthMM) × 14 mm"
                  : "Minimální velikost písma (~2 mm) – přetéká")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity)
         .padding(16)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }

@@ -22,6 +22,8 @@ Cíl je **osobní, osekaná nativní iOS aplikace**: napíšu text, vidím přes
 
 Počet kopií, editor (fonty, velikosti, zarovnání, ikony, rámečky, čárové kódy), další rozměry štítků v UI, historie a oblíbené štítky, dávka víc různých štítků, macOS, widget a Zkratky.
 
+**v2: aktualizace firmwaru.** Cíl je zbavit se oficiální aplikace úplně. Nejdřív průzkum bez rizika: rozebrat APK, najít server a formát firmwaru a ověřit, jestli pro D11s existuje novější verze než 2.4.9. Na tiskárnu se při něm nic nezapisuje. Teprve když průzkum vyjde, přijde implementace s pojistkami (baterie aspoň 50 %, potvrzení, kontrola verze po restartu). Protokol aktualizace v 0xMH je netestovaný. V1 jen zobrazuje verzi firmwaru v nastavení.
+
 ## Anti-cíle (v1 by selhala, i kdyby technicky fungovala)
 
 - Náhled se liší od výsledku na papíře.

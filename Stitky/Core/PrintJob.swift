@@ -6,7 +6,7 @@ protocol PrinterTransport: AnyObject {
     var maxChunk: Int { get }
     func write(_ data: Data) async throws
     /// Drop any bytes received so far (stale replies from earlier commands).
-    func clearReplies()
+    func clearReplies() async
     /// Wait for the first reply bytes, then collect trailing fragments for ~50 ms.
     func awaitReply(timeout: Duration) async throws -> Data
 }

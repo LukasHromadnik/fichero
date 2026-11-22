@@ -1,0 +1,274 @@
+import CoreBluetooth
+import Foundation
+
+/// Owns the BLE connection to the printer: auto-connect, state, and a serial command queue.
+@MainActor
+final class PrinterSession: NSObject, ObservableObject {
+    enum State: Equatable {
+        case bluetoothOff, searching, connecting, ready(name: String), notFound
+    }
+
+    static let serviceUUID = CBUUID(string: "18F0")
+    static let writeUUID = CBUUID(string: "2AF1")
+    static let notifyUUID = CBUUID(string: "2AF0")
+    static let connectTimeout: Duration = .seconds(10)
+
+    @Published private(set) var state: State = .searching { didSet { log("state \(state)") } }
+    @Published private(set) var battery: Int?
+    @Published private(set) var model: String?
+    @Published private(set) var firmware: String?
+    @Published private(set) var busy = false
+    @Published var lastError: String? { didSet { if let e = lastError { log("error \(e)") } } }
+
+    var canPrint: Bool {
+        if case .ready = state { return !busy }
+        return false
+    }
+
+    private let settings: AppSettings
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+    private var transport: BLETransport?
+    private var pendingWrite: CBCharacteristic?
+    private var names: [UUID: String] = [:]
+    private var timeoutTask: Task<Void, Never>?
+    private var tail: Task<Void, Never> = Task {}
+    private var wantsConnection = false
+
+    init(settings: AppSettings) {
+        self.settings = settings
+        super.init()
+        central = CBCentralManager(delegate: self, queue: .main)
+    }
+
+    private func log(_ s: String) { Swift.print("[STITKY] \(s)") }
+
+    // MARK: Connection
+
+    /// Called at launch and whenever the app becomes active.
+    func start() {
+        wantsConnection = true
+        guard central.state == .poweredOn else {
+            if central.state == .poweredOff || central.state == .unauthorized { state = .bluetoothOff }
+            return  // centralManagerDidUpdateState calls start() again
+        }
+        switch state {
+        case .ready, .connecting: return
+        default: break
+        }
+        lastError = nil
+
+        if let id = settings.printerID, let p = central.retrievePeripherals(withIdentifiers: [id]).first {
+            connect(p)
+        } else if let p = central.retrieveConnectedPeripherals(withServices: [Self.serviceUUID]).first {
+            connect(p)
+        } else {
+            state = .searching
+            central.scanForPeripherals(withServices: nil)
+            armTimeout()
+        }
+    }
+
+    func retry() {
+        if case .notFound = state { state = .searching }
+        start()
+    }
+
+    func forget() {
+        if let p = peripheral { central.cancelPeripheralConnection(p) }
+        settings.printerID = nil
+        settings.printerName = nil
+        teardown()
+        state = .searching
+        start()
+    }
+
+    private func connect(_ p: CBPeripheral) {
+        central.stopScan()
+        peripheral = p
+        p.delegate = self
+        state = .connecting
+        central.connect(p)
+        armTimeout()
+    }
+
+    private func armTimeout() {
+        timeoutTask?.cancel()
+        timeoutTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.connectTimeout)
+            guard !Task.isCancelled, let self else { return }
+            switch self.state {
+            case .searching, .connecting:
+                self.central.stopScan()
+                if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
+                self.teardown()
+                self.state = .notFound
+            default: break
+            }
+        }
+    }
+
+    private func teardown() {
+        timeoutTask?.cancel()
+        transport?.markDisconnected()
+        transport = nil
+        peripheral = nil
+        battery = nil
+    }
+
+    private func didBecomeReady(_ p: CBPeripheral, write: CBCharacteristic) {
+        timeoutTask?.cancel()
+        let t = BLETransport(peripheral: p, write: write)
+        transport = t
+        let name = names[p.identifier] ?? p.name ?? settings.printerName ?? "Tiskárna"
+        settings.printerID = p.identifier
+        settings.printerName = name
+        state = .ready(name: name)
+        Task { await refreshInfo() }
+    }
+
+    // MARK: Commands (serialized)
+
+    /// Run `op` after every previously queued operation finished.
+    private func serial<T>(_ op: @escaping () async throws -> T) async throws -> T {
+        let previous = tail
+        let task = Task { () async throws -> T in
+            _ = await previous.value
+            return try await op()
+        }
+        tail = Task { _ = try? await task.value }
+        return try await task.value
+    }
+
+    private func runner() throws -> JobRunner {
+        guard let t = transport else { throw PrintError.disconnected }
+        return JobRunner(transport: t)
+    }
+
+    private func refreshInfo() async {
+        do {
+            let r = try runner()
+            let info = try await serial { try await r.readInfo() }
+            model = info.model
+            firmware = info.firmware
+            log("info \(info.model) \(info.firmware)")
+            await refreshStatus()
+        } catch {
+            // Info is cosmetic; a real problem surfaces on print.
+        }
+    }
+
+    private func refreshStatus() async {
+        guard let r = try? runner() else { return }
+        if let b = try? await serial({ try await r.readBattery() }) { battery = b }
+        if let s = try? await serial({ try await r.readStatus() }) { lastError = s.problem }
+    }
+
+    /// Prints the bitmap. Returns true on success; failures land in `lastError`.
+    @discardableResult
+    func print(_ bitmap: LabelBitmap) async -> Bool {
+        guard canPrint else { return false }
+        busy = true
+        lastError = nil
+        defer { busy = false }
+        do {
+            let r = try runner()
+            let steps = printSteps(bitmap: bitmap, density: settings.density)
+            try await serial { try await r.run(steps) }
+            if let b = try? await serial({ try await r.readBattery() }) { battery = b }
+            return true
+        } catch let e as PrintError {
+            lastError = e.message
+        } catch {
+            lastError = error.localizedDescription
+        }
+        return false
+    }
+}
+
+extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
+    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        MainActor.assumeIsolated {
+            switch central.state {
+            case .poweredOn:
+                if case .bluetoothOff = state { state = .searching }
+                if wantsConnection { start() }
+            case .poweredOff, .unauthorized:
+                teardown()
+                state = .bluetoothOff
+            default: break
+            }
+        }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didDiscover p: CBPeripheral,
+                                    advertisementData: [String: Any], rssi: NSNumber) {
+        MainActor.assumeIsolated {
+            guard let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? p.name,
+                  name.uppercased().hasPrefix("FICHERO") || name.uppercased().hasPrefix("D11") else { return }
+            names[p.identifier] = name
+            guard case .searching = state else { return }
+            connect(p)
+        }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didConnect p: CBPeripheral) {
+        MainActor.assumeIsolated { p.discoverServices([Self.serviceUUID]) }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
+        MainActor.assumeIsolated {
+            teardown()
+            state = .notFound
+        }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
+        MainActor.assumeIsolated {
+            guard p.identifier == peripheral?.identifier else { return }
+            teardown()
+            state = .searching
+            if wantsConnection { start() }
+        }
+    }
+
+    nonisolated func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
+        MainActor.assumeIsolated {
+            guard let service = p.services?.first(where: { $0.uuid == Self.serviceUUID }) else {
+                central.cancelPeripheralConnection(p)
+                return
+            }
+            p.discoverCharacteristics([Self.writeUUID, Self.notifyUUID], for: service)
+        }
+    }
+
+    nonisolated func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor s: CBService, error: Error?) {
+        MainActor.assumeIsolated {
+            let chars = s.characteristics ?? []
+            guard let write = chars.first(where: { $0.uuid == Self.writeUUID }),
+                  let notify = chars.first(where: { $0.uuid == Self.notifyUUID }) else {
+                central.cancelPeripheralConnection(p)
+                return
+            }
+            pendingWrite = write
+            p.setNotifyValue(true, for: notify)
+        }
+    }
+
+    nonisolated func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) {
+        MainActor.assumeIsolated {
+            guard c.uuid == Self.notifyUUID, c.isNotifying, let write = pendingWrite else {
+                if error != nil { central.cancelPeripheralConnection(p) }
+                return
+            }
+            pendingWrite = nil
+            didBecomeReady(p, write: write)
+        }
+    }
+
+    nonisolated func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
+        MainActor.assumeIsolated {
+            if let v = c.value { transport?.receive(v) }
+        }
+    }
+}

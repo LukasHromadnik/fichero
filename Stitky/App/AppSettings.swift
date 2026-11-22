@@ -1,0 +1,36 @@
+import Foundation
+
+/// User settings persisted immediately to `UserDefaults`.
+final class AppSettings: ObservableObject {
+    private let defaults: UserDefaults
+
+    @Published var density: Density { didSet { defaults.set(Int(density.rawValue), forKey: Keys.density) } }
+    @Published var calibration: Calibration {
+        didSet {
+            defaults.set(calibration.feedShift, forKey: Keys.feedShift)
+            defaults.set(calibration.acrossShift, forKey: Keys.acrossShift)
+        }
+    }
+    @Published var spec: LabelSpec { didSet { defaults.set(spec.lengthMM, forKey: Keys.lengthMM) } }
+    @Published var printerID: UUID? { didSet { defaults.set(printerID?.uuidString, forKey: Keys.printerID) } }
+    @Published var printerName: String? { didSet { defaults.set(printerName, forKey: Keys.printerName) } }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let d = Calibration()
+        density = (defaults.object(forKey: Keys.density) as? Int).flatMap { Density(rawValue: UInt8($0)) } ?? .medium
+        calibration = Calibration(
+            feedShift: defaults.object(forKey: Keys.feedShift) as? Int ?? d.feedShift,
+            acrossShift: defaults.object(forKey: Keys.acrossShift) as? Int ?? d.acrossShift)
+        spec = LabelSpec(lengthMM: defaults.object(forKey: Keys.lengthMM) as? Int ?? LabelSpec().lengthMM)
+        printerID = defaults.string(forKey: Keys.printerID).flatMap(UUID.init(uuidString:))
+        printerName = defaults.string(forKey: Keys.printerName)
+    }
+
+    func resetCalibration() { calibration = Calibration() }
+
+    private enum Keys {
+        static let density = "density", feedShift = "feedShift", acrossShift = "acrossShift"
+        static let lengthMM = "lengthMM", printerID = "printerID", printerName = "printerName"
+    }
+}

@@ -53,7 +53,7 @@ struct JobRunner {
     }
 
     private func request(_ data: Data, timeout: Duration) async throws -> Data {
-        transport.clearReplies()
+        await transport.clearReplies()
         try await transport.write(data)
         return try await transport.awaitReply(timeout: timeout)
     }

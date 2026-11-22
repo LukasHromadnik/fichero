@@ -100,10 +100,6 @@ struct MainView: View {
                          overflow: !r.fits && !r.isEmpty,
                          placeholder: r.isEmpty ? "Prázdný štítek" : nil)
                 .padding(.vertical, 8)
-            Text(r.fits || r.isEmpty
-                 ? "Skutečná velikost · \(settings.spec.lengthMM) × 14 mm"
-                 : "Minimální velikost písma (~2 mm) – přetéká")
-                .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)

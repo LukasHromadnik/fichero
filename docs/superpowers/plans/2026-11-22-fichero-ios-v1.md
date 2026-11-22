@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Cíl:** nativní iOS aplikace „Štítky“, která vytiskne víceřádkový text na štítek 30×14 mm tiskárnou Fichero (AiYin D11s) přes BLE a ukáže náhled 1:1 z tiskové bitmapy.
+**Cíl:** nativní iOS aplikace „Fichero Štítky“, která vytiskne víceřádkový text na štítek 30×14 mm tiskárnou Fichero (AiYin D11s) přes BLE a ukáže náhled 1:1 z tiskové bitmapy.
 
 **Architektura:** Čisté jádro (`Stitky/Core`) neobsahuje BLE. Patří do něj kódování příkazů, bitmapa a kalibrace, vykreslení textu, sestavení tiskové úlohy a její spuštění přes protokol `PrinterTransport`. Celé jádro jde unit testovat s falešným transportem. Vrstva `Stitky/BLE` implementuje transport přes CoreBluetooth a `PrinterSession` (připojování, stav, fronta). SwiftUI obrazovky jsou v `Stitky/UI`.
 
@@ -12,7 +12,7 @@
 
 ## Globální omezení
 
-- Team `M8U76WWE65`, automatické podepisování, bundle ID `cz.hromadnik.stitky`, název na ploše „Štítky“, iOS 17.0, jen iPhone na výšku.
+- Team `M8U76WWE65`, automatické podepisování, bundle ID `cz.hromadnik.stitky`, název na ploše „Fichero Štítky“, iOS 17.0, jen iPhone na výšku.
 - `NSBluetoothAlwaysUsageDescription`: „Připojení k tiskárně štítků.“
 - Jen Apple frameworky.
 - Štítek 30 mm = 240 řádků, hlava 96 px = 12 B na řádek, 8 bodů/mm.

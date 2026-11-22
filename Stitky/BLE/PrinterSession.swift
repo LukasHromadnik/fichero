@@ -183,23 +183,24 @@ final class PrinterSession: NSObject, ObservableObject {
         return JobRunner(transport: t)
     }
 
+    /// Model/firmware, then battery and status. A freshly powered-on printer may not answer
+    /// the first requests, so each read is retried; status is read even if info fails.
     private func refreshInfo() async {
-        do {
-            let r = try runner()
-            let info = try await serial { try await r.readInfo() }
+        if let r = try? runner(),
+           let info = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readInfo() } }) {
             model = info.model
             firmware = info.firmware
             log("info \(info.model) \(info.firmware)")
-            await refreshStatus()
-        } catch {
-            // Info is cosmetic; a real problem surfaces on print.
         }
+        await refreshStatus()
     }
 
     private func refreshStatus() async {
         guard let r = try? runner() else { return }
-        if let b = try? await serial({ try await r.readBattery() }) { battery = b }
-        if let s = try? await serial({ try await r.readStatus() }) {
+        if let b = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readBattery() } }) {
+            battery = b
+        }
+        if let s = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readStatus() } }) {
             lastError = s.problem
             charging = s.charging
         }

@@ -5,7 +5,7 @@ import Foundation
 @MainActor
 final class PrinterSession: NSObject, ObservableObject {
     enum State: Equatable {
-        case bluetoothOff, searching, connecting, ready(name: String), notFound
+        case bluetoothOff, unauthorized, searching, connecting, ready(name: String), notFound
     }
 
     static let serviceUUID = CBUUID(string: "18F0")
@@ -18,7 +18,14 @@ final class PrinterSession: NSObject, ObservableObject {
     @Published private(set) var model: String?
     @Published private(set) var firmware: String?
     @Published private(set) var busy = false
+    @Published private(set) var charging = false
     @Published var lastError: String? { didSet { if let e = lastError { log("error \(e)") } } }
+
+    /// No printer remembered yet (first launch or after "Zapomenout tiskárnu").
+    var isFirstLaunch: Bool { settings.printerID == nil }
+
+    /// Name for "Připojuji k …" while connecting to the remembered printer.
+    var knownPrinterName: String? { settings.printerName.map(StatusText.displayName) }
 
     var canPrint: Bool {
         if case .ready = state { return !busy }
@@ -49,14 +56,14 @@ final class PrinterSession: NSObject, ObservableObject {
     func start() {
         wantsConnection = true
         guard central.state == .poweredOn else {
-            if central.state == .poweredOff || central.state == .unauthorized { state = .bluetoothOff }
+            if central.state == .poweredOff { state = .bluetoothOff }
+            if central.state == .unauthorized { state = .unauthorized }
             return  // centralManagerDidUpdateState calls start() again
         }
         switch state {
         case .ready, .connecting: return
         default: break
         }
-        lastError = nil
 
         if let id = settings.printerID, let p = central.retrievePeripherals(withIdentifiers: [id]).first {
             connect(p)
@@ -161,7 +168,10 @@ final class PrinterSession: NSObject, ObservableObject {
     private func refreshStatus() async {
         guard let r = try? runner() else { return }
         if let b = try? await serial({ try await r.readBattery() }) { battery = b }
-        if let s = try? await serial({ try await r.readStatus() }) { lastError = s.problem }
+        if let s = try? await serial({ try await r.readStatus() }) {
+            lastError = s.problem
+            charging = s.charging
+        }
     }
 
     /// Prints the bitmap. Returns true on success; failures land in `lastError`.
@@ -175,7 +185,7 @@ final class PrinterSession: NSObject, ObservableObject {
             let r = try runner()
             let steps = printSteps(bitmap: bitmap, density: settings.density)
             try await serial { try await r.run(steps) }
-            if let b = try? await serial({ try await r.readBattery() }) { battery = b }
+            await refreshStatus()
             return true
         } catch let e as PrintError {
             lastError = e.message
@@ -191,11 +201,17 @@ extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
         MainActor.assumeIsolated {
             switch central.state {
             case .poweredOn:
-                if case .bluetoothOff = state { state = .searching }
+                switch state {
+                case .bluetoothOff, .unauthorized: state = .searching
+                default: break
+                }
                 if wantsConnection { start() }
-            case .poweredOff, .unauthorized:
+            case .poweredOff:
                 teardown()
                 state = .bluetoothOff
+            case .unauthorized:
+                teardown()
+                state = .unauthorized
             default: break
             }
         }

@@ -1,0 +1,308 @@
+import SwiftUI
+
+struct MainView: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var session: PrinterSession
+
+    @AppStorage("text") private var text = ""
+    @FocusState private var focused: Bool
+    @State private var showSettings = false
+    @State private var printedFlash = false
+    @State private var printedCount = 0
+
+    private var result: RenderResult {
+        TextRenderer.render(text, spec: settings.spec, cal: settings.calibration)
+    }
+
+    var body: some View {
+        let r = result
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                Text("Fichero Štítky")
+                    .font(.largeTitle.bold())
+                    .padding(.horizontal, 4)
+                infoCard
+                previewCard(r)
+                editor
+                if !r.fits && !r.isEmpty {
+                    Text("Text se nevejde – zkrať ho nebo rozděl na řádky")
+                        .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
+                } else if session.busy {
+                    footnote("Během tisku nejde text ani nastavení měnit")
+                } else if printedFlash {
+                    footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
+                } else if case .notFound = session.state {
+                    footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav nahoře to zkusíš hned.")
+                } else if r.isEmpty {
+                    footnote("Enter = nový řádek na stejném štítku")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color(.systemGroupedBackground))
+        .safeAreaInset(edge: .bottom) { bottomBar(r) }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(settings: settings, session: session)
+        }
+        .sensoryFeedback(.success, trigger: printedCount)
+        .onAppear { focused = true }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack {
+            StatusPill(session: session)
+            Spacer()
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .background(Color(.secondarySystemGroupedBackground), in: Circle())
+            }
+            .tint(.primary)
+            .disabled(session.busy)
+            .accessibilityLabel("Nastavení")
+        }
+    }
+
+    @ViewBuilder private var infoCard: some View {
+        switch session.state {
+        case .bluetoothOff:
+            InfoCard(icon: "antenna.radiowaves.left.and.right.slash", tint: .red,
+                     title: "Zapni Bluetooth",
+                     detail: "Ovládací centrum → ikona Bluetooth. Jakmile ho zapneš, aplikace se k tiskárně připojí sama.")
+        case .unauthorized:
+            InfoCard(icon: "lock", tint: .red,
+                     title: "Povol přístup k Bluetooth",
+                     detail: "Bez něj se aplikace k tiskárně nepřipojí. Nastavení → Fichero Štítky → Bluetooth.",
+                     action: ("Otevřít Nastavení", {
+                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                     }))
+        case .searching where session.isFirstLaunch:
+            InfoCard(icon: "printer", tint: .accentColor,
+                     title: "Zapni tiskárnu Fichero",
+                     detail: "Podrž tlačítko na tiskárně, dokud se nerozsvítí. Aplikace ji najde a připojí se sama – příště už automaticky.")
+        default:
+            EmptyView()
+        }
+    }
+
+    // MARK: Preview + editor
+
+    private func previewCard(_ r: RenderResult) -> some View {
+        VStack(spacing: 10) {
+            LabelPreview(canvas: r.preview,
+                         printable: printableRect(spec: settings.spec, cal: settings.calibration),
+                         overflow: !r.fits && !r.isEmpty,
+                         placeholder: r.isEmpty ? "Prázdný štítek" : nil)
+            Text(r.fits || r.isEmpty
+                 ? "Náhled 1:1 · \(settings.spec.lengthMM) × 14 mm · šrafování = nepotiskne se"
+                 : "Minimální velikost písma (~2 mm) – přetéká")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var editor: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ZStack(alignment: .topLeading) {
+                if text.isEmpty {
+                    Text("Napiš text štítku…")
+                        .font(.title3).foregroundStyle(.tertiary)
+                        .padding(.top, 8).padding(.leading, 5)
+                        .allowsHitTesting(false)
+                }
+                TextEditor(text: $text)
+                    .font(.title3)
+                    .focused($focused)
+                    .scrollContentBackground(.hidden)
+                    .frame(minHeight: 80, maxHeight: 140)
+                    .accessibilityLabel("Text štítku")
+            }
+            if !text.isEmpty {
+                Button { clearText() } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 32, height: 32)
+                        .background(Color.red.opacity(0.12), in: Circle())
+                }
+                .tint(.red)
+                .accessibilityLabel("Smazat text")
+            }
+        }
+        .padding(.vertical, 6).padding(.leading, 12).padding(.trailing, 10)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .disabled(session.busy)
+        .opacity(session.busy ? 0.55 : 1)
+    }
+
+    /// Single place deciding what clearing does (spec: may change later).
+    private func clearText() {
+        text = ""
+        focused = true
+    }
+
+    private func footnote(_ s: String) -> some View {
+        Text(s).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 4)
+    }
+
+    // MARK: Bottom
+
+    private func bottomBar(_ r: RenderResult) -> some View {
+        VStack(spacing: 10) {
+            if let e = session.lastError, !session.busy {
+                ErrorBanner(message: e)
+            }
+            printButton(r)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .background(Color(.systemGroupedBackground))
+    }
+
+    @ViewBuilder private func printButton(_ r: RenderResult) -> some View {
+        let enabled = session.canPrint && r.canPrint && !printedFlash
+        Button {
+            Task {
+                if await session.print(r.bitmap) {
+                    printedCount += 1
+                    printedFlash = true
+                    try? await Task.sleep(for: .seconds(1.5))
+                    printedFlash = false
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                if session.busy {
+                    ProgressView().tint(.white)
+                    Text("Tisknu…")
+                } else if printedFlash {
+                    Image(systemName: "checkmark")
+                    Text("Vytištěno")
+                } else {
+                    Text("TISK").kerning(1)
+                }
+            }
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .foregroundStyle(enabled || session.busy || printedFlash ? Color.white : Color.secondary)
+            .background(buttonColor(enabled: enabled), in: RoundedRectangle(cornerRadius: 14))
+        }
+        .disabled(!enabled)
+    }
+
+    private func buttonColor(enabled: Bool) -> Color {
+        if printedFlash { return .green }
+        if enabled || session.busy { return .accentColor }
+        return Color(.systemGray4)
+    }
+}
+
+// MARK: - Pieces
+
+struct StatusPill: View {
+    @ObservedObject var session: PrinterSession
+
+    var body: some View {
+        Group {
+            switch session.state {
+            case .searching:
+                pill { ProgressView().controlSize(.mini); Text("Hledám tiskárnu…").fontWeight(.semibold) }
+            case .connecting:
+                pill {
+                    ProgressView().controlSize(.mini)
+                    Text("Připojuji k \(session.knownPrinterName ?? "tiskárně")…").fontWeight(.semibold)
+                }
+            case .ready(let name):
+                pill {
+                    dot(.green)
+                    Text(StatusText.displayName(name)).fontWeight(.semibold)
+                    if let b = session.battery {
+                        let t = StatusText.battery(percent: b, charging: session.charging)
+                        Text(t.text)
+                            .foregroundStyle(t.isLow ? Color.red : Color.secondary)
+                            .fontWeight(t.isLow ? .semibold : .regular)
+                    }
+                }
+            case .notFound:
+                Button { session.retry() } label: {
+                    pill {
+                        dot(.orange)
+                        Text("Tiskárna nenalezena").fontWeight(.semibold).foregroundStyle(.primary)
+                        Text("· zkusit znovu").foregroundStyle(Color.accentColor)
+                    }
+                }
+            case .bluetoothOff:
+                pill { dot(.red); Text("Bluetooth je vypnutý").fontWeight(.semibold) }
+            case .unauthorized:
+                pill { dot(.red); Text("Bez přístupu k Bluetooth").fontWeight(.semibold) }
+            }
+        }
+        .lineLimit(1)
+    }
+
+    private func dot(_ c: Color) -> some View { Circle().fill(c).frame(width: 8, height: 8) }
+
+    private func pill<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        HStack(spacing: 8, content: content)
+            .font(.subheadline)
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+    }
+}
+
+struct InfoCard: View {
+    let icon: String
+    let tint: Color
+    let title: String
+    let detail: String
+    var action: (String, () -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(tint)
+                    .frame(width: 44, height: 44)
+                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title).font(.headline)
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            if let action {
+                Button(action.0, action: action.1)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .foregroundStyle(.white)
+                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12))
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+struct ErrorBanner: View {
+    let message: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.circle").foregroundStyle(.red)
+            (Text(message).bold() + Text(StatusText.hint(for: message).map { " – \($0)" } ?? ""))
+                .font(.subheadline)
+                .foregroundStyle(Color(red: 0.56, green: 0.12, blue: 0.08))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+    }
+}

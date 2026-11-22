@@ -1,0 +1,77 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var session: PrinterSession
+    @Environment(\.dismiss) private var dismiss
+
+    private var connected: Bool {
+        if case .ready = session.state { return true }
+        return false
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Sytost") {
+                    Picker("Sytost", selection: $settings.density) {
+                        Text("Light").tag(Density.light)
+                        Text("Medium").tag(Density.medium)
+                        Text("Thick").tag(Density.thick)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+
+                Section("Štítek") {
+                    LabeledContent("Rozměr", value: "\(settings.spec.lengthMM) × 14 mm")
+                }
+
+                Section {
+                    Stepper(value: $settings.calibration.feedShift, in: -40...40) {
+                        Text("Posun délky ") + Text("\(signed(settings.calibration.feedShift)) bodů").foregroundStyle(.secondary)
+                    }
+                    Stepper(value: $settings.calibration.acrossShift, in: -16...16) {
+                        Text("Posun napříč ") + Text("\(signed(settings.calibration.acrossShift)) px").foregroundStyle(.secondary)
+                    }
+                    Button("Vytisknout testovací vzor") {
+                        Task { await session.print(TestPattern.render(spec: settings.spec, cal: settings.calibration)) }
+                    }
+                    .disabled(!session.canPrint)
+                    Button("Obnovit výchozí kalibraci") { settings.resetCalibration() }
+                } header: {
+                    Text("Kalibrace")
+                } footer: {
+                    Text(connected
+                         ? "Když text na papíře nesedí s náhledem, vytiskni vzor a dolaď posuny. 8 bodů = 1 mm."
+                         : "Testovací vzor jde vytisknout jen s připojenou tiskárnou.")
+                }
+
+                Section("Tiskárna") {
+                    if let name = session.knownPrinterName {
+                        LabeledContent(name) {
+                            if connected {
+                                Text([session.model, session.firmware.map { "fw \($0)" }]
+                                    .compactMap { $0 }.joined(separator: " · "))
+                            } else {
+                                Text("Nepřipojeno").foregroundStyle(.orange)
+                            }
+                        }
+                        Button("Zapomenout tiskárnu", role: .destructive) { session.forget() }
+                    } else {
+                        Text("Žádná tiskárna").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Nastavení")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Hotovo") { dismiss() }.fontWeight(.semibold)
+                }
+            }
+        }
+    }
+
+    private func signed(_ v: Int) -> String { v > 0 ? "+\(v)" : v < 0 ? "−\(-v)" : "0" }
+}

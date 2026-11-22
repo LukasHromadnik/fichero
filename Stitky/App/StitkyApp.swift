@@ -4,6 +4,7 @@ import SwiftUI
 struct StitkyApp: App {
     @StateObject private var settings: AppSettings
     @StateObject private var session: PrinterSession
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let s = AppSettings()
@@ -13,17 +14,10 @@ struct StitkyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // TEMP (Task 5 device check) — replaced by MainView in Task 6.
-            VStack(spacing: 16) {
-                Text("\(String(describing: session.state))")
-                Text("battery \(session.battery ?? -1) · \(session.model ?? "?") \(session.firmware ?? "?")")
-                if let e = session.lastError { Text(e).foregroundStyle(.red) }
-                Button("Tisk testovacího vzoru") {
-                    Task { await session.print(TestPattern.render(spec: settings.spec, cal: settings.calibration)) }
-                }
-                .disabled(!session.canPrint)
-            }
-            .onAppear { session.start() }
+            MainView(settings: settings, session: session)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { session.start() }
         }
     }
 }

@@ -20,9 +20,6 @@ struct MainView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                Text("Fichero Štítky")
-                    .font(.largeTitle.bold())
-                    .padding(.horizontal, 4)
                 infoCard
                 previewCard(r)
                 editor
@@ -109,8 +106,7 @@ struct MainView: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .padding(.vertical, 16)
     }
 
     private var editor: some View {

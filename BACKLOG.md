@@ -1,0 +1,39 @@
+# Backlog – Fichero Štítky
+
+Stav k 2026-11-22: v1 je hotová (tisk víceřádkového textu, štítek 30 × 14 mm, náhled ve skutečné velikosti).
+Podklady: `docs/superpowers/specs/2026-11-22-fichero-ios-design.md`, `docs/superpowers/plans/2026-11-22-fichero-ios-v1.md`.
+
+## v2 – aktualizace firmwaru
+
+Cíl: úplně se zbavit oficiální aplikace.
+
+- [ ] **Průzkum bez rizika.** Rozebrat APK `com.lj.fichero`, najít server a formát firmwaru a ověřit, jestli pro D11s existuje novější verze než 2.4.9. Na tiskárnu se při průzkumu nic nezapisuje.
+- [ ] **Implementace**, jen pokud průzkum vyjde. Pojistky: baterie aspoň 50 %, potvrzení uživatelem, kontrola verze po restartu tiskárny.
+  - Protokol aktualizace popsaný v 0xMH (`docs/PROTOCOL.md`) je **netestovaný** a chybí v něm výpočet kontrolního součtu.
+
+## Funkce
+
+- [ ] Počet kopií
+- [ ] Editor: fonty, velikost, zarovnání, ikony, rámečky, čárové kódy
+- [ ] Další rozměry štítků v UI (zatím jen 30 × 14 mm; `LabelSpec.lengthMM` už délku umí)
+- [ ] Historie a oblíbené štítky
+- [ ] Dávka víc různých štítků najednou
+- [ ] Chování po tisku: zatím text zůstává v poli, autor zvažuje změnu (logika je v `MainView.clearText()`)
+- [ ] macOS verze
+- [ ] Widget a Zkratky
+
+## Drobnosti z recenze kódu (odložené)
+
+- [ ] Opožděné callbacky od staré tiskárny nejsou odfiltrované. Přidat `guard p === peripheral` do delegátů v `PrinterSession`.
+- [ ] „Zapomenout tiskárnu“ se může hned znovu připojit ke stejné tiskárně (`cancelPeripheralConnection` je asynchronní).
+- [ ] Nastavení není během tisku zamčené a chyba při tisku testovacího vzoru se schová za otevřený sheet.
+- [ ] „Vytištěno“ a hláška o stavu tiskárny (např. „Došel papír“) se můžou zobrazit současně.
+- [ ] Slabé testy: kontrola mezí u diakritiky je tautologická (kontroluje náhled, který je už oříznutý), test dvou řádků by prošel i bez druhého řádku.
+- [ ] Výška obdélníku pro kreslení textu není zaokrouhlená nahoru (`ceil`), takže poslední řádek by mohl vypadnout. Neověřeno.
+- [ ] Zápis přes BLE (`BLETransport.write`) nemá časový limit.
+- [ ] Náhled ve skutečné velikosti: modely s 326 ppi (iPhone SE 2/3, XR, 11) nejsou v tabulce a náhled je u nich asi o 41 % větší. Display Zoom se ignoruje.
+
+## Úklid
+
+- [ ] Smazat složku `spike/` (zkušební kód na zahození, v `.gitignore`).
+- [ ] Ladicí výpisy `[STITKY]` v `PrinterSession.log()`: zvážit, jestli je nechat jen pro Debug.

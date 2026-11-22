@@ -37,6 +37,8 @@ final class PrinterSession: NSObject, ObservableObject {
     private var peripheral: CBPeripheral?
     private var transport: BLETransport?
     private var pendingWrite: CBCharacteristic?
+    /// Devices that matched the name but lacked the printer service; skipped until retry().
+    private var failedIDs: Set<UUID> = []
     private var names: [UUID: String] = [:]
     private var timeoutTask: Task<Void, Never>?
     private var tail: Task<Void, Never> = Task {}
@@ -56,16 +58,17 @@ final class PrinterSession: NSObject, ObservableObject {
     func start() {
         wantsConnection = true
         guard central.state == .poweredOn else {
-            if central.state == .poweredOff { state = .bluetoothOff }
-            if central.state == .unauthorized { state = .unauthorized }
+            apply(ConnectionRules.reaction(to: central.state))
             return  // centralManagerDidUpdateState calls start() again
         }
         switch state {
         case .ready, .connecting: return
+        case .notFound: return  // still trying in the background (pending connect / scan)
         default: break
         }
 
-        if let id = settings.printerID, let p = central.retrievePeripherals(withIdentifiers: [id]).first {
+        if let id = settings.printerID, !failedIDs.contains(id),
+           let p = central.retrievePeripherals(withIdentifiers: [id]).first {
             connect(p)
         } else if let p = central.retrieveConnectedPeripherals(withServices: [Self.serviceUUID]).first {
             connect(p)
@@ -76,8 +79,13 @@ final class PrinterSession: NSObject, ObservableObject {
         }
     }
 
+    /// Explicit retry from the "Tiskárna nenalezena" pill: drop whatever is pending and start over.
     func retry() {
-        if case .notFound = state { state = .searching }
+        central.stopScan()
+        if let p = peripheral { central.cancelPeripheralConnection(p) }
+        teardown()
+        failedIDs.removeAll()
+        state = .searching
         start()
     }
 
@@ -106,12 +114,32 @@ final class PrinterSession: NSObject, ObservableObject {
             guard !Task.isCancelled, let self else { return }
             switch self.state {
             case .searching, .connecting:
-                self.central.stopScan()
-                if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
-                self.teardown()
+                let r = ConnectionRules.onConnectTimeout
+                if r.stopScan { self.central.stopScan() }
+                if r.cancelPendingConnect, let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
                 self.state = .notFound
             default: break
             }
+        }
+    }
+
+    private func apply(_ reaction: ConnectionRules.CentralReaction) {
+        switch reaction {
+        case .resume:
+            switch state {
+            case .bluetoothOff, .unauthorized: state = .searching
+            default: break
+            }
+            if wantsConnection { start() }
+        case .off:
+            teardown()
+            state = .bluetoothOff
+        case .unauthorized:
+            teardown()
+            state = .unauthorized
+        case .lost:
+            teardown()
+            state = .searching
         }
     }
 
@@ -120,11 +148,14 @@ final class PrinterSession: NSObject, ObservableObject {
         transport?.markDisconnected()
         transport = nil
         peripheral = nil
+        pendingWrite = nil
         battery = nil
     }
 
     private func didBecomeReady(_ p: CBPeripheral, write: CBCharacteristic) {
         timeoutTask?.cancel()
+        central.stopScan()
+        transport?.markDisconnected()
         let t = BLETransport(peripheral: p, write: write)
         transport = t
         let name = names[p.identifier] ?? p.name ?? settings.printerName ?? "Tiskárna"
@@ -198,32 +229,16 @@ final class PrinterSession: NSObject, ObservableObject {
 
 extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        MainActor.assumeIsolated {
-            switch central.state {
-            case .poweredOn:
-                switch state {
-                case .bluetoothOff, .unauthorized: state = .searching
-                default: break
-                }
-                if wantsConnection { start() }
-            case .poweredOff:
-                teardown()
-                state = .bluetoothOff
-            case .unauthorized:
-                teardown()
-                state = .unauthorized
-            default: break
-            }
-        }
+        MainActor.assumeIsolated { apply(ConnectionRules.reaction(to: central.state)) }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDiscover p: CBPeripheral,
                                     advertisementData: [String: Any], rssi: NSNumber) {
         MainActor.assumeIsolated {
             guard let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? p.name,
-                  name.uppercased().hasPrefix("FICHERO") || name.uppercased().hasPrefix("D11") else { return }
+                  ConnectionRules.isPrinterName(name), !failedIDs.contains(p.identifier) else { return }
             names[p.identifier] = name
-            guard case .searching = state else { return }
+            guard peripheral == nil, ConnectionRules.acceptsDiscovery(in: state) else { return }
             connect(p)
         }
     }
@@ -234,8 +249,10 @@ extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
         MainActor.assumeIsolated {
+            guard p.identifier == peripheral?.identifier else { return }
             teardown()
-            state = .notFound
+            state = .searching
+            if wantsConnection { start() }
         }
     }
 
@@ -251,6 +268,7 @@ extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
         MainActor.assumeIsolated {
             guard let service = p.services?.first(where: { $0.uuid == Self.serviceUUID }) else {
+                failedIDs.insert(p.identifier)
                 central.cancelPeripheralConnection(p)
                 return
             }
@@ -263,6 +281,7 @@ extension PrinterSession: CBCentralManagerDelegate, CBPeripheralDelegate {
             let chars = s.characteristics ?? []
             guard let write = chars.first(where: { $0.uuid == Self.writeUUID }),
                   let notify = chars.first(where: { $0.uuid == Self.notifyUUID }) else {
+                failedIDs.insert(p.identifier)
                 central.cancelPeripheralConnection(p)
                 return
             }

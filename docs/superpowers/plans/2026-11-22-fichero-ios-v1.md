@@ -293,9 +293,9 @@ func testTimeout() async {
 **Chování** (podle specu, sekce Obrazovka):
 - Stavový řádek: tečka a jméno nebo „Hledám tiskárnu…“ / „Připojuji…“ / „Tiskárna nenalezena – ťukni pro opakování“ (ťuknutí = `retry()`) / „Zapni Bluetooth“. Dál baterie % a ozubené kolo (sheet `SettingsView`).
 - `LabelPreview` z `render(...).preview`. Při `!fits` pod ním červeně „Text se nevejde – zkrať ho nebo rozděl na řádky“.
-- `TextEditor` s fokusem po startu (`@FocusState`), tlačítko ✕ v rohu smaže text a nechá fokus. Text se uchovává v `@AppStorage("text")`.
+- `TextEditor` s fokusem po startu (`@FocusState`), v rohu červené tlačítko s ikonou koše (SF Symbol `trash`, `.tint(.red)`, `accessibilityLabel("Smazat text")`) smaže text a nechá fokus. Text se uchovává v `@AppStorage("text")`.
 - TISK: `.borderedProminent`, plná šířka, aktivní jen při `session.canPrint && result.canPrint`. Během tisku `ProgressView`. Po úspěchu krátká haptika (`.sensoryFeedback(.success)`) a **text zůstává**. Chyba → `lastError` pod tlačítkem.
-- `SettingsView`: segment sytost (Light/Medium/Thick), steppery posun délky (krok 1, −40…40) a napříč (−16…16), tlačítko „Obnovit výchozí kalibraci“, „Vytisknout testovací vzor“, „Zapomenout tiskárnu“, délka štítku jako text „30 mm“ (zatím needitovatelná).
+- `SettingsView`: sekce s nadpisem „Sytost“ obsahuje jen segment Light/Medium/Thick (bez vlastního popisku); sekce Kalibrace: steppery posun délky (krok 1, −40…40) a napříč (−16…16), tlačítko „Obnovit výchozí kalibraci“, „Vytisknout testovací vzor“, „Zapomenout tiskárnu“, délka štítku jako text „30 mm“ (zatím needitovatelná).
 - `scenePhase == .active` → `session.start()`.
 
 - [ ] **Krok 1:** implementovat a ověřit `xcodebuild build` (simulátor).

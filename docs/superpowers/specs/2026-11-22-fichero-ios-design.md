@@ -72,7 +72,7 @@ Spike je v `spike/`. Je to kód na zahození, slouží jen jako reference.
 
 ## Rozhodnutí o „jak“
 
-**Rozhodl autor:** nativní iOS, jen pro sebe; víc řádků na štítku v1; kopie až v backlogu; spike napřed; TISK bez připojení neaktivní; text po tisku zůstává a smaže se tlačítkem ✕.
+**Rozhodl autor:** nativní iOS, jen pro sebe; víc řádků na štítku v1; kopie až v backlogu; spike napřed; TISK bez připojení neaktivní; text po tisku zůstává a smaže se červeným tlačítkem s košem.
 
 **Navrhl Claude a autor odsouhlasil:** jedna obrazovka (náhled, textové pole, TISK); automatické připojení k poslední tiskárně; nastavení pod ikonou (sytost, kalibrace, velikost štítku) s výchozími hodnotami Medium, −16 / +5, 30 × 14 mm.
 
@@ -86,14 +86,14 @@ Spike je v `spike/`. Je to kód na zahození, slouží jen jako reference.
 │ │      USB-C        ░░ │ │
 │ └──────────────────────┘ │
 │ ┌──────────────────────┐ │
-│ │ Kabely             ✕ │ │  víceřádkové pole s fokusem při startu,
-│ │ USB-C                │ │  ✕ = smazat text
+│ │ Kabely             🗑 │ │  víceřádkové pole s fokusem při startu,
+│ │ USB-C                │ │  🗑 = smazat text (červený koš)
 │ └──────────────────────┘ │
 │ [         TISK         ] │  neaktivní bez připojení, při prázdném textu, přetečení nebo běžícím tisku
 └──────────────────────────┘
 ```
 
-**(Rozhodl autor) Text po tisku zůstává** v poli. Tlačítko ✕ ho smaže a kurzor zůstane v poli. Autor zmínil, že se tohle chování může později změnit, proto ho drž na jednom místě, aby šlo snadno upravit.
+**(Rozhodl autor) Text po tisku zůstává** v poli. Červené tlačítko s košem ho smaže a kurzor zůstane v poli. Autor zmínil, že se tohle chování může později změnit, proto ho drž na jednom místě, aby šlo snadno upravit.
 
 ### Pravidla vykreslení textu
 

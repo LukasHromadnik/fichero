@@ -67,8 +67,9 @@ struct BlockEditorCard: View {
                     .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
             }
             .padding(.vertical, 8).padding(.leading, 16).padding(.trailing, 12)
-            .contentShape(Rectangle())
-            .onTapGesture { selection = i }
+            // Behind the field, so taps on the field itself stay with UIKit (caret, selection)
+            // and select the block through onFocus.
+            .background(Color.clear.contentShape(Rectangle()).onTapGesture { selection = i })
             if selected && !editing && isEnabled {
                 controls(block, cap: cap)
             }

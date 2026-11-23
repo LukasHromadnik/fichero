@@ -90,6 +90,8 @@ struct BlockTextField: UIViewRepresentable {
 
         // Focus changes can fire inside a SwiftUI update; report them afterwards, in order.
         func textFieldDidBeginEditing(_ field: UITextField) {
+            // A user tap focuses before SwiftUI knows; cancel any resign queued by a stale update.
+            (field as? Field)?.wantsFocus = true
             DispatchQueue.main.async { self.parent.onFocus() }
         }
 

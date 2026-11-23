@@ -12,9 +12,7 @@ enum HistoryStore {
     static func record(text: String, lengthMM: Int, at date: Date = .now, in context: ModelContext) throws {
         let key = normalize(text)
         guard !key.isEmpty else { return }
-        let len = lengthMM
-        let existing = try context.fetch(FetchDescriptor<HistoryLabel>(
-            predicate: #Predicate { $0.text == key && $0.lengthMM == len }))
+        let existing = try matching(text: key, lengthMM: lengthMM, in: context)
         if let first = existing.first {
             first.lastPrinted = date
             existing.dropFirst().forEach(context.delete)
@@ -24,14 +22,21 @@ enum HistoryStore {
         try context.save()
     }
 
+    /// Deletes the label and any synced duplicates hidden behind it in `forDisplay`.
     static func delete(_ label: HistoryLabel, in context: ModelContext) throws {
-        context.delete(label)
+        try matching(text: label.text, lengthMM: label.lengthMM, in: context).forEach(context.delete)
         try context.save()
     }
 
+    /// Per-object deletes (not batch `delete(model:)`), so CloudKit mirroring sees each one.
     static func deleteAll(in context: ModelContext) throws {
-        try context.delete(model: HistoryLabel.self)
+        try context.fetch(FetchDescriptor<HistoryLabel>()).forEach(context.delete)
         try context.save()
+    }
+
+    private static func matching(text: String, lengthMM: Int, in context: ModelContext) throws -> [HistoryLabel] {
+        try context.fetch(FetchDescriptor<HistoryLabel>(
+            predicate: #Predicate { $0.text == text && $0.lengthMM == lengthMM }))
     }
 
     /// Input sorted newest first; keeps the first occurrence of each key.

@@ -79,6 +79,18 @@ final class HistoryStoreTests: XCTestCase {
         XCTAssertEqual(try fetchAll().map(\.text), ["A"])
     }
 
+    func testDeleteRemovesHiddenDuplicates() throws {
+        context.insert(HistoryLabel(text: "A", lengthMM: 30, lastPrinted: t1))
+        context.insert(HistoryLabel(text: "A", lengthMM: 30, lastPrinted: t2))
+        context.insert(HistoryLabel(text: "A", lengthMM: 40, lastPrinted: t3))
+        try context.save()
+        let shown = try XCTUnwrap(HistoryStore.forDisplay(try fetchAll()).first { $0.lengthMM == 30 })
+        try HistoryStore.delete(shown, in: context)
+        let left = try fetchAll()
+        XCTAssertEqual(left.count, 1)
+        XCTAssertEqual(left[0].lengthMM, 40)
+    }
+
     func testDeleteAll() throws {
         for (i, t) in ["A", "B", "C"].enumerated() {
             try HistoryStore.record(text: t, lengthMM: 30, at: Date(timeIntervalSince1970: Double(i)), in: context)

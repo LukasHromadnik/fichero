@@ -177,7 +177,9 @@ struct MainView: View {
             if settings.simulatePrint {
                 Label("Testovací režim · štítek se nevytiskne", systemImage: "flask")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(red: 0.54, green: 0.29, blue: 0))
+                    .foregroundStyle(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+                        ? .systemOrange
+                        : UIColor(red: 0.54, green: 0.29, blue: 0, alpha: 1) }))
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Color.orange.opacity(0.15), in: Capsule())
             }

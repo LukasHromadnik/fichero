@@ -90,7 +90,16 @@ Odpověď (`analyzePacket`):
 - Server tedy buď firmware veřejně nenabízí vůbec, nebo ho filtruje podle **SN**. Zatím nerozhodnuto.
 - SN se čte příkazem `10 FF 20 F2`. Odpověď je ASCII řetězec, aplikace ho jen ořízne (`BaseNormalDevice.printerSNLuck`). Je to obdoba našeho `getFirmware` (`10 FF 20 F1`), tedy jen čtení a bez rizika.
 
-## 5. Další krok
+### Dotaz se SN (2026-11-23)
+
+- Tiskárna vrátila: model `D11s`, firmware `2.4.9`, SN `D263W172621686` (příkaz `10 FF 20 F2`, odpověď je čisté ASCII bez prefixu). Jméno v BLE inzerci je `FICHERO_5836_BLE`.
+- Odpověď serveru byla i se SN pořád `success` bez `data`. Vyzkoušené kombinace:
+  - `bluetooth_name` = `FICHERO_5836` i `FICHERO_5836_BLE`;
+  - `model` = `D11s` i prázdný;
+  - `version` = `2.4.9` i `1.0.0`.
+- **Závěr:** výrobce pro D11s žádný firmware veřejně nenabízí, ani pro tiskárnu se starou verzí. 2.4.9 je z pohledu oficiální aplikace nejnovější. Aktualizaci teď nemá smysl implementovat, protože není co nahrát.
+
+## 5. Další krok (až výrobce nějaký firmware zveřejní)
 
 1. Přečíst SN tiskárny (`10 FF 20 F2`) a zopakovat dotaz se SN.
 2. Pokud server vrátí `media.files`, stáhnout binárku a prozkoumat ji (velikost, verze uvnitř). Nic neposílat do tiskárny.

@@ -7,7 +7,7 @@ Podklady: `docs/superpowers/specs/2026-11-22-fichero-ios-design.md`, `docs/super
 
 Cíl: úplně se zbavit oficiální aplikace.
 
-- [ ] **Průzkum bez rizika.** Rozebrat APK `com.lj.fichero`, najít server a formát firmwaru a ověřit, jestli pro D11s existuje novější verze než 2.4.9. Na tiskárnu se při průzkumu nic nezapisuje.
+- [x] **Průzkum bez rizika.** Hotovo 2026-11-23 (`docs/research/2026-11-23-firmware-update.md`): protokol i kontrolní součty jsou popsané, ale server pro D11s žádný firmware nenabízí (ani se SN, ani pro verzi 1.0.0). Původní zadání: Rozebrat APK `com.lj.fichero`, najít server a formát firmwaru a ověřit, jestli pro D11s existuje novější verze než 2.4.9. Na tiskárnu se při průzkumu nic nezapisuje.
 - [ ] **Implementace**, jen pokud průzkum vyjde. Pojistky: baterie aspoň 50 %, potvrzení uživatelem, kontrola verze po restartu tiskárny.
   - Protokol aktualizace popsaný v 0xMH (`docs/PROTOCOL.md`) je **netestovaný** a chybí v něm výpočet kontrolního součtu.
 

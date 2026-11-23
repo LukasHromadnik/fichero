@@ -113,4 +113,13 @@ final class LabelDocEditingTests: XCTestCase {
         XCTAssertEqual(doc.clampedSelection(2), 0)
         XCTAssertEqual(doc.clampedSelection(-1), 0)
     }
+
+    func testFreezeKeepsBitmapIdentical() {
+        let spec = LabelSpec(), cal = Calibration()
+        var doc = autoDoc()
+        let before = TextRenderer.render(doc, spec: spec, cal: cal).bitmap
+        doc.freeze(box: TextRenderer.box(spec: spec, cal: cal))
+        XCTAssertFalse(doc.auto)
+        XCTAssertEqual(TextRenderer.render(doc, spec: spec, cal: cal).bitmap, before)
+    }
 }

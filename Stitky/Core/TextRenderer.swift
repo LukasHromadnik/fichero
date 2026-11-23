@@ -7,6 +7,8 @@ struct RenderResult {
     let preview: Canvas
     let fits: Bool
     let isEmpty: Bool
+    /// Block rects in canvas points (selection overlay).
+    let blockRects: [UUID: CGRect]
     var canPrint: Bool { fits && !isEmpty }
 }
 
@@ -15,46 +17,37 @@ enum TextRenderer {
     /// ~2 mm cap height; below this the text is not readable on 203 DPI thermal paper.
     static let minCapHeightDots: CGFloat = 16
 
-    static func render(_ text: String, spec: LabelSpec, cal: Calibration) -> RenderResult {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            let bitmap = LabelBitmap.fromCanvas(Canvas(rows: spec.rows), cal: cal)
-            return RenderResult(bitmap: bitmap, preview: bitmap.toCanvas(cal: cal), fits: true, isEmpty: true)
-        }
-
-        let box = printableRect(spec: spec, cal: cal)
+    /// The only place defining the area available to text blocks.
+    static func box(spec: LabelSpec, cal: Calibration) -> CGRect {
+        printableRect(spec: spec, cal: cal)
             .insetBy(dx: CGFloat(innerMargin), dy: CGFloat(innerMargin))
+    }
+
+    static func render(_ text: String, spec: LabelSpec, cal: Calibration) -> RenderResult {
+        render(LabelDoc.fromLegacy(text), spec: spec, cal: cal)
+    }
+
+    static func render(_ doc: LabelDoc, spec: LabelSpec, cal: Calibration) -> RenderResult {
+        guard !doc.isEmpty else {
+            let bitmap = LabelBitmap.fromCanvas(Canvas(rows: spec.rows), cal: cal)
+            return RenderResult(bitmap: bitmap, preview: bitmap.toCanvas(cal: cal), fits: true, isEmpty: true,
+                                blockRects: [:])
+        }
+        let layout = BlockLayout.compute(doc, box: box(spec: spec, cal: cal))
         let para = NSMutableParagraphStyle()
-        para.alignment = .center
+        para.alignment = .left
         para.lineBreakMode = .byClipping
-        func attrs(_ size: CGFloat) -> [NSAttributedString.Key: Any] {
-            [.font: UIFont.systemFont(ofSize: size, weight: .bold), .paragraphStyle: para]
-        }
-        func measure(_ size: CGFloat) -> CGRect {
-            (trimmed as NSString).boundingRect(with: CGSize(width: 10_000, height: 10_000),
-                                               options: [.usesLineFragmentOrigin],
-                                               attributes: attrs(size), context: nil)
-        }
-
-        var lo: CGFloat = 1, hi: CGFloat = 200
-        while hi - lo > 0.25 {
-            let mid = (lo + hi) / 2
-            let r = measure(mid)
-            if r.width <= box.width && r.height <= box.height { lo = mid } else { hi = mid }
-        }
-        let minSize = minCapHeightDots / UIFont.systemFont(ofSize: 1, weight: .bold).capHeight
-        let fits = lo >= minSize
-        let size = fits ? lo : minSize
-        let r = measure(size)
-
         let canvas = rasterize(rows: spec.rows) { _ in
-            let rect = CGRect(x: box.minX, y: box.minY + (box.height - r.height) / 2,
-                              width: box.width, height: r.height)
-            (trimmed as NSString).draw(with: rect, options: [.usesLineFragmentOrigin],
-                                       attributes: attrs(size), context: nil)
+            for b in layout.blocks {
+                let attrs: [NSAttributedString.Key: Any] = [
+                    .font: UIFont.systemFont(ofSize: b.fontSize, weight: .bold), .paragraphStyle: para]
+                (b.text as NSString).draw(with: b.rect, options: .usesLineFragmentOrigin,
+                                          attributes: attrs, context: nil)
+            }
         }
         let bitmap = LabelBitmap.fromCanvas(canvas, cal: cal)
-        return RenderResult(bitmap: bitmap, preview: bitmap.toCanvas(cal: cal), fits: fits, isEmpty: false)
+        return RenderResult(bitmap: bitmap, preview: bitmap.toCanvas(cal: cal), fits: layout.fits, isEmpty: false,
+                            blockRects: Dictionary(layout.blocks.map { ($0.id, $0.rect) }, uniquingKeysWith: { a, _ in a }))
     }
 }
 

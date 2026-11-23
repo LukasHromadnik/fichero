@@ -22,6 +22,8 @@ enum Command {
     static func stop() -> Data { Data([0x10, 0xFF, 0xFE, 0x45]) }
     static func getModel() -> Data { Data([0x10, 0xFF, 0x20, 0xF0]) }
     static func getFirmware() -> Data { Data([0x10, 0xFF, 0x20, 0xF1]) }
+    /// Serial number as ASCII (official SDK `BaseNormalDevice.printerSNLuck`).
+    static func getSerial() -> Data { Data([0x10, 0xFF, 0x20, 0xF2]) }
     static func getBattery() -> Data { Data([0x10, 0xFF, 0x50, 0xF1]) }
 }
 

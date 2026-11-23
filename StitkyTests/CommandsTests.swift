@@ -16,6 +16,7 @@ final class CommandsTests: XCTestCase {
         XCTAssertEqual(Command.getBattery(), Data([0x10, 0xFF, 0x50, 0xF1]))
         XCTAssertEqual(Command.getModel(), Data([0x10, 0xFF, 0x20, 0xF0]))
         XCTAssertEqual(Command.getFirmware(), Data([0x10, 0xFF, 0x20, 0xF1]))
+        XCTAssertEqual(Command.getSerial(), Data([0x10, 0xFF, 0x20, 0xF2]))
     }
 
     func testRasterHeader() {

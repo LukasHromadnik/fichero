@@ -192,6 +192,11 @@ final class PrinterSession: NSObject, ObservableObject {
             firmware = info.firmware
             log("info \(info.model) \(info.firmware)")
         }
+        // Firmware-update research: serial number is only logged, not used yet.
+        if let r = try? runner(),
+           let sn = try? await serial({ try await r.readSerial() }) {
+            log("serial \"\(sn.text)\" [\(sn.hex)]")
+        }
         await refreshStatus()
     }
 

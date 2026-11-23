@@ -52,6 +52,12 @@ struct JobRunner {
         return (text(model), text(firmware))
     }
 
+    /// Serial number (trimmed text) plus the raw reply as hex, for diagnostics.
+    func readSerial() async throws -> (text: String, hex: String) {
+        let reply = try await request(Command.getSerial(), timeout: .seconds(2))
+        return (text(reply), reply.map { String(format: "%02X", $0) }.joined(separator: " "))
+    }
+
     private func request(_ data: Data, timeout: Duration) async throws -> Data {
         await transport.clearReplies()
         try await transport.write(data)

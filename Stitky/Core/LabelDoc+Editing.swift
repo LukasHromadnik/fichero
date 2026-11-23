@@ -13,15 +13,25 @@ extension LabelDoc {
         // Scale factor s of the auto layout (capMM = ratio * s), for empty blocks.
         let s: Double = blocks.lazy.compactMap { b in placed[b.id].map { $0.capMM / b.ratio } }.first ?? 4
         for i in blocks.indices {
-            blocks[i].h = .center
             blocks[i].v = .top
-            blocks[i].dx = 0
             if let p = placed[blocks[i].id] {
+                blocks[i].h = .center
+                blocks[i].dx = 0
                 blocks[i].capMM = p.capMM
                 blocks[i].dy = Int(p.rect.minY - box.minY)
             } else {
+                // Empty block: stacked right below the previous one, like `insert`.
                 blocks[i].capMM = max(2, blocks[i].ratio * s)
-                blocks[i].dy = 0
+                if i > 0 {
+                    let prev = blocks[i - 1]
+                    blocks[i].h = prev.h
+                    blocks[i].dx = prev.dx
+                    blocks[i].dy = placed[prev.id].map { Int($0.rect.maxY - box.minY) } ?? prev.dy
+                } else {
+                    blocks[i].h = .center
+                    blocks[i].dx = 0
+                    blocks[i].dy = 0
+                }
             }
         }
         auto = false
@@ -96,7 +106,7 @@ extension LabelDoc {
     @discardableResult
     mutating func applyTyped(_ text: String, at index: Int, box: CGRect) -> Int {
         guard blocks.indices.contains(index) else { return clampedSelection(index) }
-        let parts = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let parts = Self.normalizingLineBreaks(text).components(separatedBy: "\n")
         blocks[index].text = parts[0]
         var last = index
         for part in parts.dropFirst() {
@@ -104,6 +114,15 @@ extension LabelDoc {
             blocks[last].text = part
         }
         return last
+    }
+
+    /// CRLF, CR, NEL, LINE and PARAGRAPH SEPARATOR (e.g. pasted from Notes) all become "\n".
+    static func normalizingLineBreaks(_ text: String) -> String {
+        var t = text.replacingOccurrences(of: "\r\n", with: "\n")
+        for sep in ["\r", "\u{2028}", "\u{2029}", "\u{0085}"] {
+            t = t.replacingOccurrences(of: sep, with: "\n")
+        }
+        return t
     }
 
     func clampedSelection(_ index: Int) -> Int {

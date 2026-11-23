@@ -122,4 +122,29 @@ final class LabelDocEditingTests: XCTestCase {
         XCTAssertFalse(doc.auto)
         XCTAssertEqual(TextRenderer.render(doc, spec: spec, cal: cal).bitmap, before)
     }
+
+    func testApplyTypedNormalizesLineSeparators() {
+        for sep in ["\r", "\u{2028}", "\u{2029}", "\u{0085}", "\r\n"] {
+            var doc = LabelDoc(auto: true, blocks: [TextBlock(text: "")])
+            doc.applyTyped("A\(sep)B", at: 0, box: box)
+            XCTAssertEqual(doc.blocks.map(\.text), ["A", "B"], "separator \(sep.unicodeScalars.map { $0.value })")
+        }
+    }
+
+    func testFreezeStacksEmptyBlockBelowPrevious() throws {
+        var doc = LabelDoc(auto: true, blocks: [TextBlock(text: "Kabely", ratio: 1), TextBlock(text: "", ratio: 0.5)])
+        let first = try XCTUnwrap(BlockLayout.compute(doc, box: box).blocks.first).rect
+        doc.freeze(box: box)
+        XCTAssertEqual(doc.blocks[1].v, .top)
+        XCTAssertEqual(doc.blocks[1].h, doc.blocks[0].h)
+        XCTAssertEqual(doc.blocks[1].dx, doc.blocks[0].dx)
+        XCTAssertEqual(doc.blocks[1].dy, Int(first.maxY - box.minY))
+    }
+
+    func testFreezeLeadingEmptyBlockStaysAtTop() {
+        var doc = LabelDoc(auto: true, blocks: [TextBlock(text: "", ratio: 1), TextBlock(text: "Kabely", ratio: 1)])
+        doc.freeze(box: box)
+        XCTAssertEqual(doc.blocks[0].v, .top)
+        XCTAssertEqual(doc.blocks[0].dy, 0)
+    }
 }

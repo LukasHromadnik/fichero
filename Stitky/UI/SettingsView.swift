@@ -62,6 +62,15 @@ struct SettingsView: View {
                         Text("Žádná tiskárna").foregroundStyle(.secondary)
                     }
                 }
+
+                Section {
+                    Toggle("Simulovat tisk", isOn: $settings.simulatePrint)
+                        .tint(.orange)
+                } header: {
+                    Text("Vývojář")
+                } footer: {
+                    Text("Tiskárna se připojí a zkontroluje stav (víko, papír), ale štítek se nevytiskne. Tisk skončí úspěchem a zapíše se do historie. Platí i pro testovací vzor.")
+                }
             }
             .navigationTitle("Nastavení")
             .navigationBarTitleDisplayMode(.inline)

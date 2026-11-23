@@ -174,6 +174,13 @@ struct MainView: View {
             if let e = session.lastError, !session.busy {
                 ErrorBanner(message: e)
             }
+            if settings.simulatePrint {
+                Label("Testovací režim · štítek se nevytiskne", systemImage: "flask")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.54, green: 0.29, blue: 0))
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Color.orange.opacity(0.15), in: Capsule())
+            }
             printButton(r)
         }
         .padding(.horizontal, 16)

@@ -5,8 +5,13 @@ struct MainView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
 
-    @AppStorage("text") private var text = ""
-    @FocusState private var focused: Bool
+    @AppStorage("labelDoc") private var docJSON = ""
+    /// Pre-blocks plain text; only read once to migrate into `docJSON`.
+    @AppStorage("text") private var legacyText = ""
+    @State private var doc = LabelDoc.empty()
+    @State private var loaded = false
+    @State private var selection = 0
+    @State private var editing = false
     @State private var showSettings = false
     @State private var showHistory = false
     @Environment(\.modelContext) private var modelContext
@@ -14,8 +19,10 @@ struct MainView: View {
     @State private var printedCount = 0
     @Environment(\.displayScale) private var displayScale
 
+    private var box: CGRect { TextRenderer.box(spec: settings.spec, cal: settings.calibration) }
+
     private var result: RenderResult {
-        TextRenderer.render(text, spec: settings.spec, cal: settings.calibration)
+        TextRenderer.render(doc, spec: settings.spec, cal: settings.calibration)
     }
 
     var body: some View {
@@ -26,18 +33,7 @@ struct MainView: View {
                 infoCard
                 previewCard(r)
                 editor
-                if !r.fits && !r.isEmpty {
-                    Text("Text se nevejde – zkrať ho nebo rozděl na řádky")
-                        .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
-                } else if session.busy {
-                    footnote("Během tisku nejde text ani nastavení měnit")
-                } else if printedFlash {
-                    footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
-                } else if case .notFound = session.state {
-                    footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav nahoře to zkusíš hned.")
-                } else if r.isEmpty {
-                    footnote("Enter = nový řádek na stejném štítku")
-                }
+                note(r)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -50,13 +46,29 @@ struct MainView: View {
         }
         .sheet(isPresented: $showHistory) {
             HistoryView(calibration: settings.calibration) { label in
-                text = label.text
-                focused = false
+                setDoc(label.doc)
+                selection = 0
+                editing = false
                 showHistory = false
             }
         }
         .sensoryFeedback(.success, trigger: printedCount)
-        .onAppear { focused = true }
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            setDoc(LabelDoc.restore(json: docJSON, legacyText: legacyText))
+            editing = true
+        }
+        .onChange(of: doc) {
+            selection = doc.clampedSelection(selection)
+            docJSON = doc.json
+        }
+    }
+
+    /// Editing ops need at least one block; a stored doc with `blocks: []` starts empty.
+    private func setDoc(_ new: LabelDoc) {
+        doc = new.blocks.isEmpty ? .empty() : new
+        selection = doc.clampedSelection(selection)
     }
 
     // MARK: Header
@@ -65,7 +77,7 @@ struct MainView: View {
         HStack {
             StatusPill(session: session)
             Spacer()
-            Button { focused = false; showHistory = true } label: {
+            Button { editing = false; showHistory = true } label: {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.title3)
                     .frame(width: 44, height: 44)
@@ -117,7 +129,8 @@ struct MainView: View {
                          pointsPerMM: CGFloat(PhysicalScale.pointsPerMM(model: PhysicalScale.currentModel,
                                                                         screenScale: Double(displayScale))),
                          overflow: !r.fits && !r.isEmpty,
-                         placeholder: r.isEmpty ? "Prázdný štítek" : nil)
+                         placeholder: r.isEmpty ? "Prázdný štítek" : nil,
+                         highlight: session.busy ? nil : r.blockRects[doc.blocks[doc.clampedSelection(selection)].id])
                 .padding(.vertical, 8)
         }
         .frame(maxWidth: .infinity)
@@ -125,42 +138,39 @@ struct MainView: View {
     }
 
     private var editor: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ZStack(alignment: .topLeading) {
-                if text.isEmpty {
-                    Text("Napiš text štítku…")
-                        .font(.title3).foregroundStyle(.tertiary)
-                        .padding(.top, 8).padding(.leading, 5)
-                        .allowsHitTesting(false)
-                }
-                TextEditor(text: $text)
-                    .font(.title3)
-                    .focused($focused)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: 80, maxHeight: 140)
-                    .accessibilityLabel("Text štítku")
-            }
-            if !text.isEmpty {
-                Button { clearText() } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 32, height: 32)
-                        .background(Color.red.opacity(0.12), in: Circle())
-                }
-                .tint(.red)
-                .accessibilityLabel("Smazat text")
-            }
-        }
-        .padding(.vertical, 6).padding(.leading, 12).padding(.trailing, 10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-        .disabled(session.busy)
-        .opacity(session.busy ? 0.55 : 1)
+        BlockEditorCard(doc: $doc, selection: $selection, editing: $editing,
+                        layout: Dictionary(BlockLayout.compute(doc, box: box).blocks.map { ($0.id, $0.capMM) },
+                                           uniquingKeysWith: { a, _ in a }),
+                        box: box,
+                        onClear: clearText)
+            .disabled(session.busy)
+            .opacity(session.busy ? 0.55 : 1)
     }
 
     /// Single place deciding what clearing does (spec: may change later).
     private func clearText() {
-        text = ""
-        focused = true
+        doc.clear()
+        selection = 0
+        editing = true
+    }
+
+    @ViewBuilder private func note(_ r: RenderResult) -> some View {
+        if !r.fits && !r.isEmpty {
+            Text(doc.auto
+                 ? "Nevejde se – nejmenší text by měl pod 2 mm. Zvětši ho tlačítkem + (přepne na ruční úpravu)."
+                 : "Text přesahuje štítek – zmenši ho nebo posuň")
+                .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
+        } else if session.busy {
+            footnote("Během tisku nejde text ani nastavení měnit")
+        } else if printedFlash {
+            footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
+        } else if case .notFound = session.state {
+            footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav nahoře to zkusíš hned.")
+        } else if r.isEmpty {
+            footnote("Enter = nový text pod tímto, menším písmem")
+        } else if !doc.auto {
+            footnote("Ruční úprava. Zapnutím Automaticky se velikosti zase přizpůsobí štítku.")
+        }
     }
 
     private func footnote(_ s: String) -> some View {
@@ -194,12 +204,13 @@ struct MainView: View {
     @ViewBuilder private func printButton(_ r: RenderResult) -> some View {
         let enabled = session.canPrint && r.canPrint && !printedFlash
         Button {
+            editing = false
             Task {
                 let simulated = settings.simulatePrint
                 let key = session.counterKey
                 if await session.print(r.bitmap) {
                     do {
-                        try HistoryStore.record(.fromLegacy(text), lengthMM: settings.spec.lengthMM, in: modelContext)
+                        try HistoryStore.record(doc, lengthMM: settings.spec.lengthMM, in: modelContext)
                     } catch {
                         print("[STITKY] history record: \(error)")
                     }

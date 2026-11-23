@@ -8,6 +8,8 @@ struct LabelPreview: View {
     let pointsPerMM: CGFloat
     var overflow = false
     var placeholder: String?
+    /// Selected block in canvas points (dots); drawn as a dashed frame, never printed.
+    var highlight: CGRect?
 
     static let labelHeightMM: CGFloat = 14
 
@@ -26,6 +28,17 @@ struct LabelPreview: View {
             }
             if let placeholder {
                 Text(placeholder).font(.caption2).foregroundStyle(Color(.systemGray2))
+            }
+            if let highlight {
+                let s = mm / CGFloat(LabelSpec.dotsPerMM)
+                let r = CGRect(x: highlight.minX * s, y: highlight.minY * s + (h - headH) / 2,
+                               width: highlight.width * s, height: highlight.height * s)
+                    .insetBy(dx: -1.5, dy: -1.5)
+                Rectangle()
+                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                    .frame(width: r.width, height: r.height)
+                    .position(x: r.midX, y: r.midY)
+                    .accessibilityHidden(true)
             }
         }
         .frame(width: w, height: h)

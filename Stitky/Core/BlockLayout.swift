@@ -2,6 +2,7 @@ import UIKit
 
 struct PlacedBlock: Equatable {
     let id: UUID
+    /// Trimmed block text, exactly what is measured and drawn.
     let text: String
     let capMM: Double
     let fontSize: CGFloat
@@ -55,13 +56,18 @@ enum BlockLayout {
         return doc.auto ? computeAuto(live, box: box) : computeManual(live, box: box)
     }
 
+    /// Surrounding whitespace is neither measured nor drawn.
+    private static func visible(_ b: TextBlock) -> String {
+        b.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private static func placed(_ b: TextBlock, capMM: Double, size: CGSize, x: CGFloat, y: CGFloat) -> PlacedBlock {
-        PlacedBlock(id: b.id, text: b.text, capMM: capMM, fontSize: fontSize(capMM: capMM),
+        PlacedBlock(id: b.id, text: visible(b), capMM: capMM, fontSize: fontSize(capMM: capMM),
                     rect: CGRect(origin: CGPoint(x: x, y: y), size: size))
     }
 
     private static func computeAuto(_ live: [TextBlock], box: CGRect) -> BlockLayoutResult {
-        func sizes(_ s: Double) -> [CGSize] { live.map { size(of: $0.text, capMM: $0.ratio * s) } }
+        func sizes(_ s: Double) -> [CGSize] { live.map { size(of: visible($0), capMM: $0.ratio * s) } }
         func feasible(_ s: Double) -> Bool {
             let z = sizes(s)
             return z.allSatisfy { $0.width <= box.width } && z.reduce(0) { $0 + $1.height } <= box.height
@@ -93,7 +99,7 @@ enum BlockLayout {
         var fits = true
         let tol: CGFloat = 0.5
         let out = live.map { b -> PlacedBlock in
-            let sz = size(of: b.text, capMM: b.capMM)
+            let sz = size(of: visible(b), capMM: b.capMM)
             let p = placed(b, capMM: b.capMM, size: sz,
                            x: originX(h: b.h, width: sz.width, box: box, dx: CGFloat(b.dx)),
                            y: originY(v: b.v, height: sz.height, box: box, dy: CGFloat(b.dy)))

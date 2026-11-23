@@ -60,4 +60,25 @@ final class BlockLayoutTests: XCTestCase {
         let r = BlockLayout.compute(doc([("A", 1), ("  ", 1)]), box: box)
         XCTAssertEqual(r.blocks.count, 1)
     }
+
+    func testAutoIgnoresSurroundingWhitespace() {
+        let plain = BlockLayout.compute(doc([("A", 1)]), box: box).blocks[0]
+        let padded = BlockLayout.compute(doc([(" A ", 1)]), box: box).blocks[0]
+        XCTAssertEqual(padded.rect, plain.rect)
+        XCTAssertEqual(padded.text, "A")
+    }
+
+    func testManualTrailingIgnoresSurroundingWhitespace() {
+        let plain = BlockLayout.compute(manual("A", h: .trailing, v: .top), box: box).blocks[0]
+        let padded = BlockLayout.compute(manual("A ", h: .trailing, v: .top), box: box).blocks[0]
+        XCTAssertEqual(padded.rect, plain.rect)
+        XCTAssertEqual(padded.text, "A")
+    }
+
+    func testRendererIgnoresSurroundingWhitespace() {
+        let spec = LabelSpec(), cal = Calibration()
+        let plain = TextRenderer.render(manual("A", h: .trailing, v: .top), spec: spec, cal: cal).bitmap
+        let padded = TextRenderer.render(manual("A ", h: .trailing, v: .top), spec: spec, cal: cal).bitmap
+        XCTAssertEqual(padded, plain)
+    }
 }

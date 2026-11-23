@@ -38,7 +38,7 @@ enum TextRenderer {
         para.alignment = .left
         para.lineBreakMode = .byClipping
         let canvas = rasterize(rows: spec.rows) { _ in
-            for b in layout.blocks {
+            for b in layout.blocks {  // b.text is already trimmed (BlockLayout)
                 let attrs: [NSAttributedString.Key: Any] = [
                     .font: UIFont.systemFont(ofSize: b.fontSize, weight: .bold), .paragraphStyle: para]
                 (b.text as NSString).draw(with: b.rect, options: .usesLineFragmentOrigin,

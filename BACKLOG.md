@@ -26,7 +26,7 @@ Cíl: úplně se zbavit oficiální aplikace.
 ## Funkce
 
 - [ ] Počet kopií
-- [ ] Editor: fonty, velikost, zarovnání, ikony, rámečky, čárové kódy
+- [ ] Editor: fonty, ikony, rámečky, čárové kódy (bloky s velikostí a polohou hotové)
 - [ ] Další rozměry štítků v UI (zatím jen 30 × 14 mm; `LabelSpec.lengthMM` už délku umí)
 - [ ] Oblíbené štítky (historie hotová)
 - [ ] Dávka víc různých štítků najednou

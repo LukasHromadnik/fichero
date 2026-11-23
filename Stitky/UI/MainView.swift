@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 struct MainView: View {
@@ -7,6 +8,8 @@ struct MainView: View {
     @AppStorage("text") private var text = ""
     @FocusState private var focused: Bool
     @State private var showSettings = false
+    @State private var showHistory = false
+    @Environment(\.modelContext) private var modelContext
     @State private var printedFlash = false
     @State private var printedCount = 0
     @Environment(\.displayScale) private var displayScale
@@ -45,6 +48,13 @@ struct MainView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView(settings: settings, session: session)
         }
+        .sheet(isPresented: $showHistory) {
+            HistoryView(calibration: settings.calibration) { label in
+                text = label.text
+                focused = false
+                showHistory = false
+            }
+        }
         .sensoryFeedback(.success, trigger: printedCount)
         .onAppear { focused = true }
     }
@@ -55,6 +65,15 @@ struct MainView: View {
         HStack {
             StatusPill(session: session)
             Spacer()
+            Button { focused = false; showHistory = true } label: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .background(Color(.secondarySystemGroupedBackground), in: Circle())
+            }
+            .tint(.primary)
+            .disabled(session.busy)
+            .accessibilityLabel("Historie")
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
                     .font(.title3)
@@ -168,6 +187,11 @@ struct MainView: View {
         Button {
             Task {
                 if await session.print(r.bitmap) {
+                    do {
+                        try HistoryStore.record(text: text, lengthMM: settings.spec.lengthMM, in: modelContext)
+                    } catch {
+                        print("[STITKY] history record: \(error)")
+                    }
                     printedCount += 1
                     printedFlash = true
                     try? await Task.sleep(for: .seconds(1.5))

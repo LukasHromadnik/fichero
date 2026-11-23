@@ -16,7 +16,7 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] Počet kopií
 - [ ] Editor: fonty, velikost, zarovnání, ikony, rámečky, čárové kódy
 - [ ] Další rozměry štítků v UI (zatím jen 30 × 14 mm; `LabelSpec.lengthMM` už délku umí)
-- [ ] Historie a oblíbené štítky
+- [ ] Oblíbené štítky (historie hotová)
 - [ ] Dávka víc různých štítků najednou
 - [ ] Chování po tisku: zatím text zůstává v poli, autor zvažuje změnu (logika je v `MainView.clearText()`)
 - [ ] macOS verze
@@ -32,6 +32,7 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] Výška obdélníku pro kreslení textu není zaokrouhlená nahoru (`ceil`), takže poslední řádek by mohl vypadnout. Neověřeno.
 - [ ] Zápis přes BLE (`BLETransport.write`) nemá časový limit.
 - [ ] Náhled ve skutečné velikosti: modely s 326 ppi (iPhone SE 2/3, XR, 11) nejsou v tabulce a náhled je u nich asi o 41 % větší. Display Zoom se ignoruje.
+- [ ] Před TestFlight/App Store nasadit CloudKit schéma do produkce (CloudKit Console).
 
 ## Úklid
 

@@ -146,4 +146,18 @@ final class HistoryStoreTests: XCTestCase {
         XCTAssertEqual(shown.map(\.text), ["A", "B"])
         XCTAssertTrue(shown[0] === a3)
     }
+
+    func testForDisplayKeepsSameTextWithDifferentLayouts() throws {
+        var halved = LabelDoc.fromLegacy("A\nB")
+        halved.blocks[1].ratio = 0.5
+        try HistoryStore.record(.fromLegacy("A\nB"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(halved, lengthMM: 30, at: t2, in: context)
+        let shown = HistoryStore.forDisplay(try fetchAll())
+        XCTAssertEqual(shown.count, 2)
+        try HistoryStore.delete(shown[0], in: context)
+        let left = try fetchAll()
+        XCTAssertEqual(left.count, 1)
+        XCTAssertEqual(left[0].layout, "")
+        XCTAssertEqual(left[0].lastPrinted, t1)
+    }
 }

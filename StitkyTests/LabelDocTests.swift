@@ -37,6 +37,20 @@ final class LabelDocTests: XCTestCase {
         XCTAssertEqual(LabelDoc.fromLegacy("A\nB").historyLayout, "")
     }
 
+    func testHistoryLayoutEqualRatiosIsEmptyString() {
+        let d = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 0.5), TextBlock(text: "B", ratio: 0.5)])
+        XCTAssertEqual(d.historyLayout, "")
+    }
+
+    func testHistoryLayoutNormalizesRatios() {
+        let a = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 1), TextBlock(text: "B", ratio: 0.4999999999)])
+        let b = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 1), TextBlock(text: "B", ratio: 0.5)])
+        let c = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 2), TextBlock(text: "B", ratio: 1)])
+        XCTAssertEqual(a.historyLayout, b.historyLayout)
+        XCTAssertEqual(c.historyLayout, b.historyLayout)
+        XCTAssertNotEqual(b.historyLayout, "")
+    }
+
     func testHistoryLayoutIgnoresIdsAndUnusedValues() {
         var a = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 1), TextBlock(text: "B", ratio: 0.5)])
         var b = LabelDoc(auto: true, blocks: [TextBlock(text: "A", ratio: 1), TextBlock(text: "B", ratio: 0.5)])

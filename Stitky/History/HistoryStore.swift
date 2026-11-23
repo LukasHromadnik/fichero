@@ -1,14 +1,10 @@
 import Foundation
 import SwiftData
 
-/// History rules. A label is identified by its trimmed text + length; CloudKit can't enforce
-/// uniqueness, so duplicates (e.g. from two devices printing offline) are merged here.
+/// History rules. A label is identified by `LabelDoc.joinedText` + length + `LabelDoc.historyLayout`;
+/// CloudKit can't enforce uniqueness, so duplicates (e.g. from two devices printing offline) are merged here.
 @MainActor
 enum HistoryStore {
-    static func normalize(_ text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     static func record(_ doc: LabelDoc, lengthMM: Int, at date: Date = .now, in context: ModelContext) throws {
         guard !doc.isEmpty else { return }
         let text = doc.joinedText

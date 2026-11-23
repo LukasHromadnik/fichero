@@ -64,17 +64,28 @@ struct LabelDoc: Codable, Equatable {
         liveBlocks.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.joined(separator: "\n")
     }
 
+    /// Live block ratios relative to the first one, rounded to 1e-6; the auto layout depends only on these.
+    var normalizedRatios: [Double] {
+        let live = liveBlocks
+        guard let first = live.first?.ratio, first > 0 else { return live.map(\.ratio) }
+        return live.map { ($0.ratio / first * 1e6).rounded() / 1e6 }
+    }
+
+    /// Auto layout with blocks of different relative sizes.
+    var hasMixedRatios: Bool { normalizedRatios.contains { $0 != 1 } }
+
     // MARK: History
 
     /// Normalized layout key without text and ids; "" means "same as plain legacy text".
     var historyLayout: String {
         let live = liveBlocks
-        if auto && live.allSatisfy({ $0.ratio == 1 }) { return "" }
+        let ratios = normalizedRatios
+        if auto && ratios.allSatisfy({ $0 == 1 }) { return "" }
         let key = LayoutKey(
             auto: auto,
-            blocks: live.map { b in
+            blocks: zip(live, ratios).map { b, ratio in
                 auto
-                    ? LayoutKey.Block(ratio: b.ratio)
+                    ? LayoutKey.Block(ratio: ratio)
                     : LayoutKey.Block(capMM: b.capMM, h: b.h, v: b.v, dx: b.dx, dy: b.dy)
             })
         let encoder = JSONEncoder()

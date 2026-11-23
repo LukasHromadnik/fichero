@@ -53,9 +53,9 @@ Odpověď (`analyzePacket`):
 | Krok | Odeslat | Očekávaná odpověď |
 |---|---|---|
 | 1 | Surově `10 FF E0 AA AA` (bez rámce), čekat 1 s | (nečeká na odpověď; zřejmě přepnutí do bootloaderu) |
-| 2 | `cmd 0x02`, bez dat; až 10 pokusů | typ 2 → „start“ |
-| 3 | Surově `10 FF FF <náhodný bajt>`, čte odpověď | (odpověď se ignoruje) |
-| 4 | `cmd 0x02` | typ 2 |
+| 2 | Surově `10 FF FF <náhodný bajt 0–254>`, čte odpověď | (odpověď se ignoruje) |
+| 3 | `cmd 0x02` bez dat, až 10×; chybějící/poškozená odpověď = okamžitý konec s chybou | typ 2 → „start“ (jiný typ → další pokus; po 10 pokusech se pokračuje i bez typu 2) |
+| 4 | `cmd 0x02` | typ 2, jinak chyba |
 | 5 | `cmd 0x03`, 9 B: `flashSel(00)`, `startAddr` u32 BE, `endAddr` u32 BE | typ 3 (pravděpodobně mazání oblasti) |
 | 6 | Pro každý paket i: `cmd 0x04`, `flashSel`, `i` u32 BE, `lenHi lenLo`, ≤256 B dat | typ 4 (jinak chyba) |
 | 7 | `cmd 0x06`, stejných 9 B jako v kroku 5 | typ 6, `data[0] == 0`, `data[1..4]` u32 BE == součet všech bajtů souboru |
@@ -65,7 +65,7 @@ Odpověď (`analyzePacket`):
 - Pakety mají 256 B, poslední je kratší (`len % 256`).
 - `flashSel = 0`.
 - `endAddr = startAddr + délka souboru`.
-- **`startAddr`**: jadx ho zobrazuje jako `android.R.id.background`, tedy konstantu `16908288 = 0x01020000`. Jadx nahrazuje čísla, která se shodují s ID Android zdrojů. Skutečná hodnota v bytecode je 0x01020000, ale **ověřit ve smali**, než se něco pošle.
+- **`startAddr` = `0x01020000`** (16908288). Ověřeno dekompilací bez nahrazování konstant (`jadx --no-replace-consts`); `android.R.id.background` byl jen klam jadx.
 - Chybové stavy SDK: `MSG_OTA_DATA_COMMAND_SEND_FAILED_PRINTER` (242). Jiné kódy (`LJOtaErrorCode`: MD5, podpis, timeout) patří k jiným rodinám tiskáren (`LJFirmwareEncryptUpdater`, `HYFirmwareUpdater`…), ne k D11s.
 
 ## 3. Rizika a neznámé
@@ -73,15 +73,25 @@ Odpověď (`analyzePacket`):
 - **Bootloader bez návratu.** Krok 1 přepne tiskárnu do režimu aktualizace ještě před ověřením souboru. Kdyby se přenos přerušil (baterie, ztráta BLE), může tiskárna zůstat v bootloaderu. Není jasné, jestli se z něj dá zotavit opakovaným spuštěním aktualizace (krok 2 by měl i tak odpovědět typem 2).
 - **Žádná validace obsahu.** Ověřuje se jen součet bajtů. Soubor pro jiný model by tiskárna nejspíš přijala.
 - **Neověřené detaily:**
-  - skutečná hodnota `startAddr`;
-  - jestli v kroku 3 na odpovědi záleží;
+  - jestli v kroku 2 na odpovědi záleží;
   - časování mezi pakety (SDK čeká na odpověď ke každému paketu, zápis má 3 pokusy);
   - BLE charakteristika a MTU (pravděpodobně stejné jako pro tisk; rámec má až 269 B, takže se musí dělit podle MTU);
   - odpověď u `cmd 0x07`.
-- **Dekompilátor.** Smyčka v kroku 2 je v jadx poškozená (neinicializovaný čítač), takže přesný počet pokusů ověřit ve smali.
+- Pořadí kroků 2–3 a smyčka ověřeny v surových instrukcích (`jadx -m fallback`); běžný výstup jadx je měl přeházené.
 
-## 4. Další krok
+## 4. Dotaz na server (2026-11-23)
 
-1. Ověřit `startAddr` a smyčku ve smali (bez rizika).
-2. Zjistit, jestli pro D11s existuje novější firmware než 2.4.9: zavolat `public/firmware` s parametry tiskárny. Jde o síťový požadavek na server výrobce a pošle se s ním jméno a SN tiskárny. Udělat jen se souhlasem autora.
+- `GET https://api.fichero.luckjingle.com/api/apis/public/firmware?bluetooth_name=FICHERO_5836&sn=&model=D11s&version=2.4.9` vrací `{"msg":"success","code":200,…}` **bez dat**. To je v aplikaci stav „není aktualizace“.
+- Endpoint opravdu existuje: neexistující cesta vrací 401.
+- Bez `data` je odpověď ale u **všech** zkoušených kombinací:
+  - verze 0.0.1–2.4.8;
+  - model `D11s`, UUID z `printer_model_list.json` i prázdný;
+  - jiné Fichero modely.
+- Server tedy buď firmware veřejně nenabízí vůbec, nebo ho filtruje podle **SN**. Zatím nerozhodnuto.
+- SN se čte příkazem `10 FF 20 F2`. Odpověď je ASCII řetězec, aplikace ho jen ořízne (`BaseNormalDevice.printerSNLuck`). Je to obdoba našeho `getFirmware` (`10 FF 20 F1`), tedy jen čtení a bez rizika.
+
+## 5. Další krok
+
+1. Přečíst SN tiskárny (`10 FF 20 F2`) a zopakovat dotaz se SN.
+2. Pokud server vrátí `media.files`, stáhnout binárku a prozkoumat ji (velikost, verze uvnitř). Nic neposílat do tiskárny.
 3. Až potom rozhodnout o implementaci. Pojistky z backlogu: baterie aspoň 50 %, potvrzení uživatelem, kontrola verze po restartu.

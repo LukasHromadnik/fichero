@@ -60,7 +60,8 @@ struct BlockEditorCard: View {
                     onReturn: { insert(after: block.id) },
                     onDeleteWhenEmpty: { deleteEmpty(block.id) },
                     onFocus: { focused(block.id) },
-                    onBlur: { blurred(block.id) })
+                    onBlur: { blurred(block.id) },
+                    onDone: { editing = false })
                     .frame(maxWidth: .infinity, minHeight: 34)
                     .accessibilityLabel("Text \(i + 1)")
                 Text(cap.map(Self.format) ?? "–")

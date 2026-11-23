@@ -6,7 +6,7 @@ struct MainView: View {
     @ObservedObject var session: PrinterSession
 
     @AppStorage("labelDoc") private var docJSON = ""
-    /// Pre-blocks plain text; only read once to migrate into `docJSON`.
+    /// Pre-blocks plain text; read once to migrate into `docJSON`, then cleared.
     @AppStorage("text") private var legacyText = ""
     @State private var doc = LabelDoc.empty()
     @State private var loaded = false
@@ -57,12 +57,19 @@ struct MainView: View {
             guard !loaded else { return }
             loaded = true
             setDoc(LabelDoc.restore(json: docJSON, legacyText: legacyText))
+            save()
             editing = true
         }
         .onChange(of: doc) {
             selection = doc.clampedSelection(selection)
-            docJSON = doc.json
+            save()
         }
+    }
+
+    /// Once the doc is stored, the legacy text is dropped so a later decode failure can't bring it back.
+    private func save() {
+        docJSON = doc.json
+        if !docJSON.isEmpty && !legacyText.isEmpty { legacyText = "" }
     }
 
     /// Editing ops need at least one block; a stored doc with `blocks: []` starts empty.
@@ -156,12 +163,12 @@ struct MainView: View {
 
     @ViewBuilder private func note(_ r: RenderResult) -> some View {
         if !r.fits && !r.isEmpty {
-            Text(doc.auto
-                 ? "Nevejde se – nejmenší text by měl pod 2 mm. Zvětši ho tlačítkem + (přepne na ruční úpravu)."
-                 : "Text přesahuje štítek – zmenši ho nebo posuň")
+            Text(EditorText.overflow(doc))
                 .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
         } else if session.busy {
             footnote("Během tisku nejde text ani nastavení měnit")
+        } else if editing {
+            footnote(EditorText.keyboardOpen)
         } else if printedFlash {
             footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
         } else if case .notFound = session.state {

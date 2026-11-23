@@ -13,6 +13,8 @@ struct BlockTextField: UIViewRepresentable {
     let onDeleteWhenEmpty: () -> Void
     let onFocus: () -> Void
     let onBlur: () -> Void
+    /// "Hotovo" in the keyboard toolbar.
+    let onDone: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -25,6 +27,15 @@ struct BlockTextField: UIViewRepresentable {
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.addTarget(context.coordinator, action: #selector(Coordinator.editingChanged(_:)), for: .editingChanged)
         field.onDeleteWhenEmpty = { [weak coordinator = context.coordinator] in coordinator?.parent.onDeleteWhenEmpty() }
+        // SwiftUI's `.toolbar(placement: .keyboard)` doesn't reach UIKit fields; use an accessory view.
+        let toolbar = UIToolbar()
+        toolbar.items = [
+            UIBarButtonItem(systemItem: .flexibleSpace),
+            UIBarButtonItem(title: "Hotovo", style: .done, target: context.coordinator,
+                            action: #selector(Coordinator.done)),
+        ]
+        toolbar.sizeToFit()
+        field.inputAccessoryView = toolbar
         return field
     }
 
@@ -69,6 +80,10 @@ struct BlockTextField: UIViewRepresentable {
         var parent: BlockTextField
 
         init(parent: BlockTextField) { self.parent = parent }
+
+        @objc func done() {
+            parent.onDone()
+        }
 
         @objc func editingChanged(_ field: UITextField) {
             parent.onChange(field.text ?? "")

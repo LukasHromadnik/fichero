@@ -61,12 +61,17 @@ extension LabelDoc {
         blocks[i].dy += dy
     }
 
+    /// New block below `index`, half the size of the previous one.
     @discardableResult
     mutating func insertBlock(after index: Int, box: CGRect) -> Int {
+        insert(after: index, box: box, halve: true)
+    }
+
+    private mutating func insert(after index: Int, box: CGRect, halve: Bool) -> Int {
         let prev = blocks[clampedSelection(index)]
-        var new = TextBlock(text: "", ratio: prev.ratio / 2)
+        var new = TextBlock(text: "", ratio: halve ? prev.ratio / 2 : prev.ratio)
         if !auto {
-            new.capMM = max(2, prev.capMM / 2)
+            new.capMM = halve ? max(2, prev.capMM / 2) : prev.capMM
             new.h = prev.h
             new.v = .top
             new.dx = prev.dx
@@ -95,7 +100,7 @@ extension LabelDoc {
         blocks[index].text = parts[0]
         var last = index
         for part in parts.dropFirst() {
-            last = insertBlock(after: last, box: box)
+            last = insert(after: last, box: box, halve: false)
             blocks[last].text = part
         }
         return last

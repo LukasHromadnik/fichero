@@ -92,6 +92,17 @@ final class LabelDocEditingTests: XCTestCase {
         let last = doc.applyTyped("A\nB\nC", at: 0, box: box)
         XCTAssertEqual(doc.blocks.map(\.text), ["A", "B", "C"])
         XCTAssertEqual(last, 2)
+        XCTAssertEqual(doc.blocks.map(\.ratio), [1, 1, 1])
+    }
+
+    func testApplyTypedInManualKeepsSizeAndStacks() throws {
+        var doc = LabelDoc(auto: false, blocks: [manualBlock("", cap: 4)])
+        let last = doc.applyTyped("A\nB", at: 0, box: box)
+        XCTAssertEqual(last, 1)
+        XCTAssertEqual(doc.blocks[1].capMM, 4)
+        XCTAssertEqual(doc.blocks[1].h, .leading)
+        let rect = try XCTUnwrap(BlockLayout.compute(doc, box: box).blocks.first).rect
+        XCTAssertEqual(doc.blocks[1].dy, Int(rect.maxY - box.minY))
     }
 
     func testClampedSelection() {

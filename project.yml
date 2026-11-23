@@ -15,6 +15,12 @@ targets:
     type: application
     platform: iOS
     sources: [Stitky]
+    entitlements:
+      path: Stitky/Stitky.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.cz.hromadnik.stitky]
+        com.apple.developer.icloud-services: [CloudKit]
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.hromadnik.stitky
@@ -26,6 +32,7 @@ targets:
         UILaunchScreen: {}
         NSBluetoothAlwaysUsageDescription: Připojení k tiskárně štítků.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [remote-notification]
   StitkyTests:
     type: bundle.unit-test
     platform: iOS

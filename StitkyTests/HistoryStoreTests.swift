@@ -21,7 +21,7 @@ final class HistoryStoreTests: XCTestCase {
     }
 
     func testRecordInsertsNewLabel() throws {
-        try HistoryStore.record(text: "Koření", lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("Koření"), lengthMM: 30, at: t1, in: context)
         let all = try fetchAll()
         XCTAssertEqual(all.count, 1)
         XCTAssertEqual(all[0].text, "Koření")
@@ -30,35 +30,35 @@ final class HistoryStoreTests: XCTestCase {
     }
 
     func testRecordSameTextMovesToTop() throws {
-        try HistoryStore.record(text: "A", lengthMM: 30, at: t1, in: context)
-        try HistoryStore.record(text: "B", lengthMM: 30, at: t2, in: context)
-        try HistoryStore.record(text: "A", lengthMM: 30, at: t3, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("B"), lengthMM: 30, at: t2, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 30, at: t3, in: context)
         let all = try fetchAll()
         XCTAssertEqual(all.map(\.text), ["A", "B"])
         XCTAssertEqual(all[0].lastPrinted, t3)
     }
 
     func testRecordNormalizesWhitespace() throws {
-        try HistoryStore.record(text: "Koření\n", lengthMM: 30, at: t1, in: context)
-        try HistoryStore.record(text: "  Koření", lengthMM: 30, at: t2, in: context)
+        try HistoryStore.record(.fromLegacy("Koření\n"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("  Koření"), lengthMM: 30, at: t2, in: context)
         let all = try fetchAll()
         XCTAssertEqual(all.count, 1)
         XCTAssertEqual(all[0].text, "Koření")
     }
 
     func testRecordKeepsInnerNewlines() throws {
-        try HistoryStore.record(text: "Kabely\nUSB-C", lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("Kabely\nUSB-C"), lengthMM: 30, at: t1, in: context)
         XCTAssertEqual(try fetchAll().map(\.text), ["Kabely\nUSB-C"])
     }
 
     func testDifferentLengthIsSeparate() throws {
-        try HistoryStore.record(text: "A", lengthMM: 30, at: t1, in: context)
-        try HistoryStore.record(text: "A", lengthMM: 40, at: t2, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 40, at: t2, in: context)
         XCTAssertEqual(try fetchAll().count, 2)
     }
 
     func testRecordIgnoresBlank() throws {
-        try HistoryStore.record(text: " \n ", lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy(" \n "), lengthMM: 30, at: t1, in: context)
         XCTAssertEqual(try fetchAll().count, 0)
     }
 
@@ -66,15 +66,54 @@ final class HistoryStoreTests: XCTestCase {
         context.insert(HistoryLabel(text: "A", lengthMM: 30, lastPrinted: t1))
         context.insert(HistoryLabel(text: "A", lengthMM: 30, lastPrinted: t2))
         try context.save()
-        try HistoryStore.record(text: "A", lengthMM: 30, at: t3, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 30, at: t3, in: context)
         let all = try fetchAll()
         XCTAssertEqual(all.count, 1)
         XCTAssertEqual(all[0].lastPrinted, t3)
     }
 
+    func testSameTextDifferentLayoutAreTwoEntries() throws {
+        var other = LabelDoc.fromLegacy("A\nB")
+        other.blocks[1].ratio = 0.5
+        other.blocks[0].ratio = 1
+        try HistoryStore.record(.fromLegacy("A\nB"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(other, lengthMM: 30, at: t2, in: context)
+        XCTAssertEqual(try fetchAll().count, 2)
+    }
+
+    func testLegacyRecordMatchesUnchangedReprint() throws {
+        context.insert(HistoryLabel(text: "A\nB", layout: "", lengthMM: 30, lastPrinted: t1))
+        try context.save()
+        try HistoryStore.record(.fromLegacy("A\nB"), lengthMM: 30, at: t2, in: context)
+        let all = try fetchAll()
+        XCTAssertEqual(all.count, 1)
+        XCTAssertEqual(all[0].lastPrinted, t2)
+    }
+
+    func testRecordedDocRestores() throws {
+        var doc = LabelDoc(auto: false, blocks: [TextBlock(text: "Ahoj"), TextBlock(text: "Svět")])
+        doc.blocks[0].capMM = 6
+        doc.blocks[0].h = .leading
+        doc.blocks[0].v = .top
+        doc.blocks[0].dx = 8
+        doc.blocks[1].capMM = 3
+        doc.blocks[1].h = .trailing
+        doc.blocks[1].v = .bottom
+        doc.blocks[1].dy = -4
+        try HistoryStore.record(doc, lengthMM: 30, at: t1, in: context)
+        let restored = try fetchAll()[0].doc
+        XCTAssertEqual(restored.auto, false)
+        XCTAssertEqual(restored.blocks.map(\.text), ["Ahoj", "Svět"])
+        XCTAssertEqual(restored.blocks.map(\.capMM), [6, 3])
+        XCTAssertEqual(restored.blocks.map(\.h), [.leading, .trailing])
+        XCTAssertEqual(restored.blocks.map(\.v), [.top, .bottom])
+        XCTAssertEqual(restored.blocks.map(\.dx), [8, 0])
+        XCTAssertEqual(restored.blocks.map(\.dy), [0, -4])
+    }
+
     func testDeleteOne() throws {
-        try HistoryStore.record(text: "A", lengthMM: 30, at: t1, in: context)
-        try HistoryStore.record(text: "B", lengthMM: 30, at: t2, in: context)
+        try HistoryStore.record(.fromLegacy("A"), lengthMM: 30, at: t1, in: context)
+        try HistoryStore.record(.fromLegacy("B"), lengthMM: 30, at: t2, in: context)
         try HistoryStore.delete(try fetchAll()[0], in: context)
         XCTAssertEqual(try fetchAll().map(\.text), ["A"])
     }
@@ -93,7 +132,7 @@ final class HistoryStoreTests: XCTestCase {
 
     func testDeleteAll() throws {
         for (i, t) in ["A", "B", "C"].enumerated() {
-            try HistoryStore.record(text: t, lengthMM: 30, at: Date(timeIntervalSince1970: Double(i)), in: context)
+            try HistoryStore.record(.fromLegacy(t), lengthMM: 30, at: Date(timeIntervalSince1970: Double(i)), in: context)
         }
         try HistoryStore.deleteAll(in: context)
         XCTAssertEqual(try fetchAll().count, 0)

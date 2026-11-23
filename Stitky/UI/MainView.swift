@@ -199,7 +199,7 @@ struct MainView: View {
                 let key = session.counterKey
                 if await session.print(r.bitmap) {
                     do {
-                        try HistoryStore.record(text: text, lengthMM: settings.spec.lengthMM, in: modelContext)
+                        try HistoryStore.record(.fromLegacy(text), lengthMM: settings.spec.lengthMM, in: modelContext)
                     } catch {
                         print("[STITKY] history record: \(error)")
                     }

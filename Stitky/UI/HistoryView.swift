@@ -53,7 +53,7 @@ struct HistoryView: View {
     }
 
     private func row(_ label: HistoryLabel) -> some View {
-        let r = TextRenderer.render(label.text, spec: LabelSpec(lengthMM: label.lengthMM), cal: calibration)
+        let r = TextRenderer.render(label.doc, spec: LabelSpec(lengthMM: label.lengthMM), cal: calibration)
         let mm = CGFloat(PhysicalScale.pointsPerMM(model: PhysicalScale.currentModel, screenScale: Double(displayScale)))
         return Button { onPick(label) } label: {
             LabelPreview(canvas: r.preview, lengthMM: label.lengthMM, pointsPerMM: mm)

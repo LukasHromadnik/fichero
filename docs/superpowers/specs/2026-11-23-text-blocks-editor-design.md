@@ -1,6 +1,6 @@
 # Editor s textovými bloky – design
 
-Datum: 2026-11-23 · Stav: návrh ke schválení · Mockup: doplní se před implementací UI
+Datum: 2026-11-23 · Stav: schváleno · Mockup: [Fichero Štítky – obrazovky](https://claude.ai/artifact/HkPCGTn4M3Dpe72HKscWr5#artboard-Editor), stavy 23–28
 
 ## Záměr a proč
 
@@ -116,7 +116,9 @@ struct TextBlock: Codable, Equatable, Identifiable {
 - **Koš pro celý štítek** (jako dnešní koš u editoru) smaže všechny bloky a vrátí jeden prázdný blok v režimu Automaticky. Po tisku tak stačí jedno ťuknutí jako dnes. Logika zůstává v jednom místě (`clearText()`), protože chování po tisku je v backlogu otevřené. *(Volba Clauda.)*
 - Rámeček vybraného bloku se kreslí přes `LabelPreview` jako overlay (není v bitmapě).
 - Během tisku je editor zamčený jako dnes. Hlášky pod editorem zůstávají (text „Enter = nový řádek na stejném štítku“ → „Enter = nový text pod tímto“).
-- Přesné rozmístění a vzhled určí mockup (všechny stavy) schválený autorem před implementací UI.
+- Přepínač **Automaticky** (iOS switch) je nahoře v kartě s bloky, pod ním řádky bloků, dole „+ Přidat text“ a „Smazat vše“.
+- **Při otevřené klávesnici** se ovládání vybraného bloku schová (zůstanou jen řádky s textem); ukáže se po zavření klávesnice. TISK zůstává nad klávesnicí. *(Volba Clauda, schváleno v mockupu.)*
+- Vzhled a rozmístění podle schváleného mockupu (stavy 23–28).
 
 ### Historie
 

@@ -2,6 +2,17 @@ import XCTest
 @testable import Stitky
 
 final class AppSettingsTests: XCTestCase {
+    func testSimulatePrintPersists() {
+        let suite = "test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let s = AppSettings(defaults: defaults)
+        XCTAssertFalse(s.simulatePrint)
+        s.simulatePrint = true
+        XCTAssertTrue(AppSettings(defaults: defaults).simulatePrint)
+    }
+
     func testSettingsDefaultsAndPersistence() {
         let suite = "test.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

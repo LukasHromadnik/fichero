@@ -14,6 +14,8 @@ final class AppSettings: ObservableObject {
     @Published var spec: LabelSpec { didSet { defaults.set(spec.lengthMM, forKey: Keys.lengthMM) } }
     @Published var printerID: UUID? { didSet { defaults.set(printerID?.uuidString, forKey: Keys.printerID) } }
     @Published var printerName: String? { didSet { defaults.set(printerName, forKey: Keys.printerName) } }
+    /// Developer mode: printing checks the printer but never feeds a label.
+    @Published var simulatePrint: Bool { didSet { defaults.set(simulatePrint, forKey: Keys.simulatePrint) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -25,6 +27,7 @@ final class AppSettings: ObservableObject {
         spec = LabelSpec(lengthMM: defaults.object(forKey: Keys.lengthMM) as? Int ?? LabelSpec().lengthMM)
         printerID = defaults.string(forKey: Keys.printerID).flatMap(UUID.init(uuidString:))
         printerName = defaults.string(forKey: Keys.printerName)
+        simulatePrint = defaults.bool(forKey: Keys.simulatePrint)
     }
 
     func resetCalibration() { calibration = Calibration() }
@@ -32,5 +35,6 @@ final class AppSettings: ObservableObject {
     private enum Keys {
         static let density = "density", feedShift = "feedShift", acrossShift = "acrossShift"
         static let lengthMM = "lengthMM", printerID = "printerID", printerName = "printerName"
+        static let simulatePrint = "simulatePrint"
     }
 }

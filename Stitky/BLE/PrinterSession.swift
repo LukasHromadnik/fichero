@@ -215,7 +215,7 @@ final class PrinterSession: NSObject, ObservableObject {
         defer { busy = false }
         do {
             let r = try runner()
-            let steps = printSteps(bitmap: bitmap, density: settings.density)
+            let steps = printSteps(bitmap: bitmap, density: settings.density, simulate: settings.simulatePrint)
             try await serial { try await r.run(steps) }
             await refreshStatus()
             return true

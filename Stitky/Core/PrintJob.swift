@@ -33,10 +33,11 @@ enum PrintStep: Equatable {
 }
 
 /// AiYin D11s print sequence, timings as verified by the spike.
-func printSteps(bitmap: LabelBitmap, density: Density) -> [PrintStep] {
+/// `simulate`: talk to the printer and check its status, but skip everything that feeds paper.
+func printSteps(bitmap: LabelBitmap, density: Density, simulate: Bool = false) -> [PrintStep] {
     var raster = Command.raster(rows: bitmap.rows)
     raster.append(bitmap.packed())
-    return [
+    let full: [PrintStep] = [
         .sendExpectingOK(Command.setDensity(density), timeout: .seconds(2)),
         .pause(.milliseconds(100)),
         .checkStatus,
@@ -52,4 +53,6 @@ func printSteps(bitmap: LabelBitmap, density: Density) -> [PrintStep] {
         .pause(.milliseconds(300)),
         .sendExpectingOK(Command.stop(), timeout: .seconds(60)),
     ]
+    // First 5 = density, pause, status check, paper gap, pause. Nothing there moves paper.
+    return simulate ? Array(full.prefix(5)) + [.pause(.milliseconds(1500))] : full
 }

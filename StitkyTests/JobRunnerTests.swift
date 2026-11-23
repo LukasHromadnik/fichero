@@ -75,6 +75,29 @@ final class JobRunnerTests: XCTestCase {
         XCTAssertEqual(t.writes.map(\.count), [20, 20, 10])
     }
 
+    func testSimulatedStepsStopBeforePrinting() {
+        let s = printSteps(bitmap: .blank240, density: .medium, simulate: true)
+        XCTAssertEqual(s, Array(printSteps(bitmap: .blank240, density: .medium).prefix(5)) + [.pause(.milliseconds(1500))])
+        XCTAssertTrue(s.contains(.checkStatus))
+    }
+
+    func testSimulatedRunWritesNoPrintData() async throws {
+        let t = FakeTransport(replies: ["OK", "\u{0}", "OK"], maxChunk: 237)
+        try await JobRunner(transport: t, chunkGap: .zero).run(printSteps(bitmap: .blank240, density: .medium, simulate: true))
+        XCTAssertEqual(t.writes, [Command.setDensity(.medium), Command.getStatus(), Command.setPaperGap()])
+    }
+
+    func testSimulatedCoverOpenAborts() async {
+        let t = FakeTransport(replies: ["OK", "\u{2}"], maxChunk: 237)
+        await XCTAssertThrowsErrorAsync(try await JobRunner(transport: t, chunkGap: .zero).run(printSteps(bitmap: .blank240, density: .medium, simulate: true)),
+                                        .notReady("Otevřené víko"))
+    }
+
+    func testNonSimulatedStepsUnchanged() {
+        XCTAssertEqual(printSteps(bitmap: .blank240, density: .medium, simulate: false),
+                       printSteps(bitmap: .blank240, density: .medium))
+    }
+
     func testCoverOpenAborts() async {
         let t = FakeTransport(replies: ["OK", "\u{2}"], maxChunk: 237)
         await XCTAssertThrowsErrorAsync(try await JobRunner(transport: t, chunkGap: .zero).run(printSteps(bitmap: .blank240, density: .medium)),

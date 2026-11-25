@@ -33,6 +33,9 @@ targets:
         NSBluetoothAlwaysUsageDescription: Připojení k tiskárně štítků.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [remote-notification]
+        CFBundleURLTypes:
+          - CFBundleURLName: cz.hromadnik.stitky
+            CFBundleURLSchemes: [stitky]
   StitkyTests:
     type: bundle.unit-test
     platform: iOS

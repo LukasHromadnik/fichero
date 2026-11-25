@@ -14,6 +14,32 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertNil(AppSettings(defaults: defaults).printerSerial)
     }
 
+    func testFakeModeDoesNotPersistPrinter() {
+        let suite = "test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let id = UUID()
+        let real = AppSettings(defaults: defaults)
+        real.printerID = id
+        real.printerName = "Real"
+        real.printerSerial = "REAL1"
+
+        let fake = AppSettings(defaults: defaults, persistsPrinter: false)
+        XCTAssertNil(fake.printerID)
+        XCTAssertNil(fake.printerName)
+        XCTAssertNil(fake.printerSerial)
+        fake.printerID = UUID()
+        fake.printerName = "Fake"
+        fake.printerSerial = "FAKE1"
+        fake.density = .thick
+
+        let after = AppSettings(defaults: defaults)
+        XCTAssertEqual(after.printerID, id)
+        XCTAssertEqual(after.printerName, "Real")
+        XCTAssertEqual(after.printerSerial, "REAL1")
+        XCTAssertEqual(after.density, .thick)
+    }
+
     func testDeviceIDIsStable() {
         let a = "test.\(UUID().uuidString)", b = "test.\(UUID().uuidString)"
         let da = UserDefaults(suiteName: a)!, db = UserDefaults(suiteName: b)!

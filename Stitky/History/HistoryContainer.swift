@@ -5,10 +5,13 @@ import SwiftData
 enum HistoryContainer {
     static let cloudKitID = "iCloud.cz.hromadnik.stitky"
 
-    static func make() -> ModelContainer {
+    /// `localStoreName` non-nil: only a separate local, non-iCloud store file (fake-printer mode).
+    static func make(localStoreName: String? = nil) -> ModelContainer {
         let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         var configs: [ModelConfiguration] = []
-        if !isTesting {
+        if let name = localStoreName {
+            configs.append(ModelConfiguration(name, cloudKitDatabase: .none))
+        } else if !isTesting {
             configs.append(ModelConfiguration(cloudKitDatabase: .private(cloudKitID)))
             configs.append(ModelConfiguration(cloudKitDatabase: .none))
         }

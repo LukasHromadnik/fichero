@@ -242,6 +242,8 @@ struct MainView: View {
 
 struct StatusPill: View {
     @ObservedObject var session: PrinterSession
+    @Query private var rolls: [LabelRoll]
+    @Query private var tallies: [RollTally]
 
     var body: some View {
         Group {
@@ -262,6 +264,13 @@ struct StatusPill: View {
                         Text(t.text)
                             .foregroundStyle(t.isLow ? Color.red : Color.secondary)
                             .fontWeight(t.isLow ? .semibold : .regular)
+                    }
+                    if let key = session.counterKey,
+                       let s = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key),
+                       s.level != .normal {
+                        Text("· " + CounterText.pill(remaining: s.remaining))
+                            .fontWeight(.semibold)
+                            .foregroundStyle(s.level == .critical ? Color.red : Color.orange)
                     }
                 }
             case .notFound:

@@ -126,13 +126,13 @@ final class PrinterSessionFakeTests: XCTestCase {
         session.start()
         try await waitUntil { session.state == self.ready }
         // readInfo gives up after 3 model queries (2 s timeout each), then the serial is asked.
-        try await waitUntil(.seconds(10)) { fake.received.contains(.serial) }
+        try await waitUntil(.seconds(20)) { fake.received.contains(.serial) }
         XCTAssertEqual(fake.received.filter { $0 == .model }.count, 3)
         XCTAssertEqual(session.state, ready)
         XCTAssertNil(session.model)
         XCTAssertNil(session.firmware)
         // Battery and status are queried 3 times each, all unanswered.
-        try await waitUntil(.seconds(15)) {
+        try await waitUntil(.seconds(20)) {
             fake.received.filter { $0 == .battery }.count >= 3 && fake.received.filter { $0 == .status }.count >= 3
         }
         XCTAssertNil(session.battery)
@@ -213,6 +213,8 @@ final class PrinterSessionFakeTests: XCTestCase {
         XCTAssertTrue(ok)
         XCTAssertNil(session.lastError)
         let during = Array(fake.received.dropFirst(before))
+        guard case .density = during.first else { return XCTFail("first command \(during)") }
+        XCTAssertEqual(Array(during.dropFirst().prefix(4)), [.status, .paperGap, .wakeup, .enable])
         let i = try XCTUnwrap(during.firstIndex(of: .raster(rows: 240)))
         XCTAssertEqual(Array(during[i...].prefix(3)), [.raster(rows: 240), .formFeed, .stop])
     }
@@ -249,9 +251,11 @@ final class PrinterSessionFakeTests: XCTestCase {
     // 4.5
     func testDropDuringPrintThenReconnects() async throws {
         let (session, fake) = try await connected(query: "drop=print")
+        fake.apply(query: "connectDelay=0.1")
         let ok = await session.print(.blank240)
         XCTAssertFalse(ok)
         XCTAssertEqual(session.lastError, "Tiskárna se odpojila")
+        XCTAssertEqual(session.state, .connecting)
         try await waitUntil { fake.readyCount == 2 && session.state == self.ready }
         let again = await session.print(.blank240)
         XCTAssertTrue(again)

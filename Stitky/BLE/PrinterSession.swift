@@ -34,6 +34,8 @@ final class PrinterSession: ObservableObject {
     private let settings: AppSettings
     private let link: PrinterLink
     private let connectTimeout: Duration
+    /// Pause between attempts of a printer info/status read.
+    private let retryDelay: Duration
     private var peripheralID: UUID?
     private var transport: ConnectedTransport?
     /// Devices that matched the name but lacked the printer service; skipped until retry().
@@ -43,10 +45,12 @@ final class PrinterSession: ObservableObject {
     private var tail: Task<Void, Never> = Task {}
     private var wantsConnection = false
 
-    init(settings: AppSettings, link: PrinterLink? = nil, connectTimeout: Duration = .seconds(10)) {
+    init(settings: AppSettings, link: PrinterLink? = nil, connectTimeout: Duration = .seconds(10),
+         retryDelay: Duration = .seconds(1)) {
         self.settings = settings
         self.link = link ?? BLELink()
         self.connectTimeout = connectTimeout
+        self.retryDelay = retryDelay
         self.link.delegate = self
     }
 
@@ -187,7 +191,7 @@ final class PrinterSession: ObservableObject {
     /// the first requests, so each read is retried; status is read even if info fails.
     private func refreshInfo() async {
         if let r = try? runner(),
-           let info = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readInfo() } }) {
+           let info = try? await retrying(times: 3, delay: retryDelay, { try await self.serial { try await r.readInfo() } }) {
             model = info.model
             firmware = info.firmware
             log("info \(info.model) \(info.firmware)")
@@ -221,11 +225,11 @@ final class PrinterSession: ObservableObject {
     private func refreshStatus(updatingError: Bool = true) async {
         guard let r = try? runner() else { return }
         var gotReply = false
-        if let b = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readBattery() } }) {
+        if let b = try? await retrying(times: 3, delay: retryDelay, { try await self.serial { try await r.readBattery() } }) {
             battery = b
             gotReply = true
         }
-        if let s = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readStatus() } }) {
+        if let s = try? await retrying(times: 3, delay: retryDelay, { try await self.serial { try await r.readStatus() } }) {
             if updatingError { lastError = s.problem }
             charging = s.charging
             gotReply = true

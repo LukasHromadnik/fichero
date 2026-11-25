@@ -21,7 +21,10 @@ struct StitkyApp: App {
         }
         .modelContainer(history)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { session.start() }
+            if phase == .active {
+                session.start()
+                session.refreshBattery()
+            }
         }
     }
 }

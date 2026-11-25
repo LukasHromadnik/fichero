@@ -141,7 +141,8 @@ URL má tvar `stitky://fake?<parametr>=<hodnota>&…`. Agent ho pošle přes `op
 **3.4 Vypnutí tiskárny**
 - Za předpokladu připojené tiskárny
 - Když otevřu `stitky://fake?link=off`
-- Pak se spojení přeruší a aplikace začne znovu hledat (dnešní chování po odpojení)
+- Pak se spojení přeruší a aplikace se hned znovu připojuje k zapamatované tiskárně: kapsle ukazuje „Připojuji k FICHERO_FAKE…“ (dnešní chování po odpojení)
+- A po `link=on` se do `connectDelay` připojí
 
 **3.5 Bluetooth vypnutý / bez oprávnění**
 - Když otevřu `stitky://fake?link=bluetoothOff` (nebo `unauthorized`)
@@ -182,7 +183,7 @@ URL má tvar `stitky://fake?<parametr>=<hodnota>&…`. Agent ho pošle přes `op
 - Když tisknu
 - Pak se falešná tiskárna odpojí během posílání rastru
 - A tisk skončí chybou „Tiskárna se odpojila“
-- A aplikace začne znovu hledat a falešná tiskárna se po `connectDelay` znovu najde
+- A aplikace se znovu připojuje („Připojuji k FICHERO_FAKE…“) a po `connectDelay` je tiskárna zase připojená
 - A `drop` se po použití vrátí na nic (odpojí se jen jednou)
 
 **4.6 Simulovaný tisk**

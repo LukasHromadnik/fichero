@@ -154,6 +154,7 @@ final class PrinterSession: NSObject, ObservableObject {
         peripheral = nil
         pendingWrite = nil
         battery = nil
+        charging = false
     }
 
     private func didBecomeReady(_ p: CBPeripheral, write: CBCharacteristic) {

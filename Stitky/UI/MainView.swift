@@ -294,6 +294,17 @@ struct StatusPill: View {
     }
 }
 
+extension BatteryBadge {
+    /// Shared colour for the pill icon and the Settings battery row.
+    var color: Color {
+        switch self {
+        case .charging: .blue
+        case .critical: .red
+        case .low: .orange
+        }
+    }
+}
+
 /// Connected-state pill content: green dot, name and warning icons (battery first, then labels).
 struct ReadyPillContent: View {
     let name: String
@@ -305,9 +316,9 @@ struct ReadyPillContent: View {
         Text(name).fontWeight(.semibold)
         if let battery {
             switch battery {
-            case .charging: Image(systemName: "battery.100percent.bolt").foregroundStyle(.blue)
-            case .critical: Image(systemName: "battery.0percent").foregroundStyle(.red)
-            case .low: Image(systemName: "battery.25percent").foregroundStyle(.orange)
+            case .charging: Image(systemName: "battery.100percent.bolt").foregroundStyle(battery.color)
+            case .critical: Image(systemName: "battery.0percent").foregroundStyle(battery.color)
+            case .low: Image(systemName: "battery.25percent").foregroundStyle(battery.color)
             }
         }
         if let labels, labels != .normal {

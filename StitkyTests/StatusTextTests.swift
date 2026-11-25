@@ -15,6 +15,20 @@ final class StatusTextTests: XCTestCase {
         XCTAssertEqual(BatteryBadge.of(percent: nil, charging: true), .charging)
     }
 
+    func testSettingsBattery() {
+        func check(_ p: Int?, _ c: Bool, _ text: String, _ badge: BatteryBadge?, line: UInt = #line) {
+            let v = StatusText.settingsBattery(percent: p, charging: c)
+            XCTAssertEqual(v?.text, text, line: line)
+            XCTAssertEqual(v?.badge, badge, line: line)
+        }
+        check(87, false, "87 %", nil)
+        check(20, false, "20 %", .low)
+        check(10, false, "10 %", .critical)
+        check(80, true, "nabíjí se", .charging)
+        check(nil, true, "nabíjí se", .charging)
+        XCTAssertNil(StatusText.settingsBattery(percent: nil, charging: false))
+    }
+
     func testPillAccessibility() {
         let n = "FICHERO_5836"
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: nil,

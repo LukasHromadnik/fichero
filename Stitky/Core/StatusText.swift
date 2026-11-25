@@ -16,6 +16,13 @@ enum BatteryBadge: Equatable {
 
 /// User-facing Czech texts derived from printer state.
 enum StatusText {
+    /// Settings "Baterie" row: `"87 %"` or `"nabíjí se"`, with the colour band; nil hides the row.
+    static func settingsBattery(percent: Int?, charging: Bool) -> (text: String, badge: BatteryBadge?)? {
+        if charging { return ("nabíjí se", .charging) }
+        guard let percent else { return nil }
+        return ("\(percent) %", BatteryBadge.of(percent: percent, charging: false))
+    }
+
     /// VoiceOver label of the connected status pill, e.g. "FICHERO_5836, slabá baterie 12 %".
     static func pillAccessibility(name: String, percent: Int?, battery: BatteryBadge?, labels: CounterStatus?) -> String {
         var parts = [name]

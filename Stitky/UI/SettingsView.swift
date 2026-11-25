@@ -70,6 +70,14 @@ struct SettingsView: View {
                                 Text("Nepřipojeno").foregroundStyle(.orange)
                             }
                         }
+                        if connected,
+                           let b = StatusText.settingsBattery(percent: session.battery, charging: session.charging) {
+                            LabeledContent("Baterie") {
+                                Text(b.text)
+                                    .monospacedDigit()
+                                    .foregroundStyle(b.badge?.color ?? .primary)
+                            }
+                        }
                         if let key = session.counterKey {
                             let status = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key)
                             if let status {
@@ -131,6 +139,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .onAppear { session.refreshBattery() }
     }
 
     private func color(_ level: CounterLevel) -> Color {

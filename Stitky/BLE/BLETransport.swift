@@ -1,8 +1,8 @@
 import CoreBluetooth
 
 /// `PrinterTransport` over a connected BLE peripheral (service 18F0, write 2AF1, notify 2AF0).
-/// All CoreBluetooth access happens on the main actor; `PrinterSession` feeds notifications in.
-final class BLETransport: PrinterTransport, @unchecked Sendable {
+/// All CoreBluetooth access happens on the main actor; `BLELink` feeds notifications in.
+final class BLETransport: ConnectedTransport, @unchecked Sendable {
     private let peripheral: CBPeripheral
     private let characteristic: CBCharacteristic
     @MainActor private var buffer = Data()

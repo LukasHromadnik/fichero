@@ -213,19 +213,30 @@ final class PrinterSession: NSObject, ObservableObject {
     /// Re-reads battery and status on a user event (return to app, opening Settings).
     /// Never call this on a timer: every query resets the printer's auto-off countdown.
     func refreshBattery() {
-        guard case .ready = state else { return }
-        Task { await refreshStatus(updatingError: false) }
+        guard case .ready = state, !refreshingBattery else { return }
+        refreshingBattery = true
+        Task {
+            await refreshStatus(updatingError: false)
+            refreshingBattery = false
+        }
     }
+
+    /// True while an event refresh is queued or running; further events are dropped meanwhile.
+    private var refreshingBattery = false
 
     private func refreshStatus(updatingError: Bool = true) async {
         guard let r = try? runner() else { return }
+        var gotReply = false
         if let b = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readBattery() } }) {
             battery = b
+            gotReply = true
         }
         if let s = try? await retrying(times: 3, delay: .seconds(1), { try await self.serial { try await r.readStatus() } }) {
             if updatingError { lastError = s.problem }
             charging = s.charging
+            gotReply = true
         }
+        guard gotReply else { return }
         log("battery \(battery.map(String.init) ?? "-") charging \(charging)")
     }
 

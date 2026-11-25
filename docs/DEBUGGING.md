@@ -22,7 +22,7 @@ Aplikace píše ladicí výpisy na standardní výstup s prefixem `[STITKY]` (`P
 
 ## Sériové číslo
 
-Přidáno při průzkumu aktualizace firmwaru (`docs/research/2026-11-23-firmware-update.md`). Server výrobce (`public/firmware`) přijímá SN jako parametr. SN se nikam neodesílá ani neukládá, jen se vypíše.
+Přidáno při průzkumu aktualizace firmwaru (`docs/research/2026-11-23-firmware-update.md`). Server výrobce (`public/firmware`) přijímá SN jako parametr. SN se ukládá v nastavení (`printerSerial`) a slouží jako identita tiskárny pro počítadlo štítků; nikam se neodesílá.
 
 Naměřené hodnoty (2026-11-23):
 - Tiskárna FICHERO_5836: model `D11s`, firmware `2.4.9`, SN `D263W172621686`.

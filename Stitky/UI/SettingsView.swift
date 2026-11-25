@@ -6,6 +6,10 @@ struct SettingsView: View {
     @ObservedObject var session: PrinterSession
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query private var rolls: [LabelRoll]
+    @Query private var tallies: [RollTally]
+    @State private var showNewRoll = false
+    @State private var draft = ""
 
     private var connected: Bool {
         if case .ready = session.state { return true }
@@ -56,7 +60,7 @@ struct SettingsView: View {
                          : "Testovací vzor jde vytisknout jen s připojenou tiskárnou.")
                 }
 
-                Section("Tiskárna") {
+                Section {
                     if let name = session.knownPrinterName {
                         LabeledContent(name) {
                             if connected {
@@ -66,9 +70,30 @@ struct SettingsView: View {
                                 Text("Nepřipojeno").foregroundStyle(.orange)
                             }
                         }
+                        if let key = session.counterKey {
+                            let status = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key)
+                            if let status {
+                                LabeledContent("Štítky") {
+                                    Text(CounterText.settings(status))
+                                        .monospacedDigit()
+                                        .foregroundStyle(color(status.level))
+                                }
+                            }
+                            Button(status == nil ? "Nastavit roli…" : "Nová role…") {
+                                draft = status.map { String($0.total) } ?? ""
+                                showNewRoll = true
+                            }
+                            .disabled(!connected)
+                        }
                         Button("Zapomenout tiskárnu", role: .destructive) { session.forget() }
                     } else {
                         Text("Žádná tiskárna").foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Tiskárna")
+                } footer: {
+                    if !connected, session.knownPrinterName != nil, session.counterKey != nil {
+                        Text("Novou roli jde nastavit jen s připojenou tiskárnou.")
                     }
                 }
 
@@ -81,6 +106,23 @@ struct SettingsView: View {
                     Text("Tiskárna se připojí a zkontroluje stav (víko, papír), ale štítek se nevytiskne. Tisk skončí úspěchem a zapíše se do historie. Platí i pro testovací vzor.")
                 }
             }
+            .alert("Nová role", isPresented: $showNewRoll) {
+                TextField("Počet štítků", text: $draft)
+                    .keyboardType(.numberPad)
+                    .onChange(of: draft) { _, new in
+                        let clean = RollInput.sanitize(new)
+                        if clean != new { draft = clean }
+                    }
+                Button("Zrušit", role: .cancel) {}
+                Button("Uložit") {
+                    if let key = session.counterKey, let total = RollInput.value(draft) {
+                        CounterRecorder.startRoll(printerKey: key, total: total, in: modelContext)
+                    }
+                }
+                .disabled(RollInput.value(draft) == nil)
+            } message: {
+                Text("Kolik štítků je v nové roli?")
+            }
             .navigationTitle("Nastavení")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,6 +130,14 @@ struct SettingsView: View {
                     Button("Hotovo") { dismiss() }.fontWeight(.semibold)
                 }
             }
+        }
+    }
+
+    private func color(_ level: CounterLevel) -> Color {
+        switch level {
+        case .normal: return .primary
+        case .low: return .orange
+        case .critical: return .red
         }
     }
 

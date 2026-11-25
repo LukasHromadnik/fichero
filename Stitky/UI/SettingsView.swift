@@ -109,10 +109,6 @@ struct SettingsView: View {
             .alert("Nová role", isPresented: $showNewRoll) {
                 TextField("Počet štítků", text: $draft)
                     .keyboardType(.numberPad)
-                    .onChange(of: draft) { _, new in
-                        let clean = RollInput.sanitize(new)
-                        if clean != new { draft = clean }
-                    }
                 Button("Zrušit", role: .cancel) {}
                 Button("Uložit") {
                     if let key = session.counterKey, let total = RollInput.value(draft) {
@@ -122,6 +118,10 @@ struct SettingsView: View {
                 .disabled(RollInput.value(draft) == nil)
             } message: {
                 Text("Kolik štítků je v nové roli?")
+            }
+            .onChange(of: draft) { _, new in
+                let clean = RollInput.sanitize(new)
+                if clean != new { draft = clean }
             }
             .navigationTitle("Nastavení")
             .navigationBarTitleDisplayMode(.inline)

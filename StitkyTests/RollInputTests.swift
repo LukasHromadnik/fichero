@@ -7,6 +7,7 @@ final class RollInputTests: XCTestCase {
         XCTAssertEqual(RollInput.sanitize("12345"), "1234")
         XCTAssertEqual(RollInput.sanitize(" 9 "), "9")
         XCTAssertEqual(RollInput.sanitize("\u{2212}5"), "5")
+        XCTAssertEqual(RollInput.sanitize("1\u{FE0F}\u{20E3}2"), "2")
     }
 
     func testValue() {

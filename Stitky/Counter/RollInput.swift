@@ -3,7 +3,7 @@ import Foundation
 enum RollInput {
     /// Keeps ASCII digits only, at most 4 of them.
     static func sanitize(_ s: String) -> String {
-        String(s.filter { $0 >= "0" && $0 <= "9" }.prefix(4))
+        String(s.filter { $0.isASCII && $0.isNumber }.prefix(4))
     }
 
     /// Roll size in 1...9999, otherwise nil.

@@ -36,4 +36,4 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] Výška obdélníku pro kreslení textu není zaokrouhlená nahoru (`ceil`), takže poslední řádek by mohl vypadnout. Neověřeno.
 - [ ] Zápis přes BLE (`BLETransport.write`) nemá časový limit.
 - [ ] Náhled ve skutečné velikosti: modely s 326 ppi (iPhone SE 2/3, XR, 11) nejsou v tabulce a náhled je u nich asi o 41 % větší. Display Zoom se ignoruje.
-- [ ] Před TestFlight/App Store nasadit CloudKit schéma do produkce (CloudKit Console).
+- [ ] Před TestFlight/App Store nasadit CloudKit schéma do produkce (CloudKit Console); nově i s typy záznamů `CD_LabelRoll` a `CD_RollTally` z počítadla štítků.

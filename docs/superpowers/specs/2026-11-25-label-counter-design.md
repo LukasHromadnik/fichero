@@ -268,7 +268,7 @@ Kapsle dnes v připojeném stavu ukazuje `● FICHERO_5836  87 %` (název a bate
 
 **7.1 Výpis do konzole**
 - Za předpokladu, že se tisk započítá nebo se založí role
-- Pak se do konzole zapíše řádek s prefixem `[STITKY]` (např. `counter printer D263W… roll 120 used 34`)
+- Pak se do konzole zapíše řádek s prefixem `[STITKY]` (např. `counter D263W172621686 roll 120 used 34`)
 - A řádek se doplní do tabulky v `docs/DEBUGGING.md`
 
 **7.2 Chyba ukládání**

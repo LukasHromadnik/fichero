@@ -2,6 +2,28 @@ import XCTest
 @testable import Stitky
 
 final class AppSettingsTests: XCTestCase {
+    func testPrinterSerialPersists() {
+        let suite = "test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let s = AppSettings(defaults: defaults)
+        XCTAssertNil(s.printerSerial)
+        s.printerSerial = "D263W172621686"
+        XCTAssertEqual(AppSettings(defaults: defaults).printerSerial, "D263W172621686")
+        s.printerSerial = nil
+        XCTAssertNil(AppSettings(defaults: defaults).printerSerial)
+    }
+
+    func testDeviceIDIsStable() {
+        let a = "test.\(UUID().uuidString)", b = "test.\(UUID().uuidString)"
+        let da = UserDefaults(suiteName: a)!, db = UserDefaults(suiteName: b)!
+        defer { da.removePersistentDomain(forName: a); db.removePersistentDomain(forName: b) }
+        let id = AppSettings(defaults: da).deviceID
+        XCTAssertFalse(id.isEmpty)
+        XCTAssertEqual(AppSettings(defaults: da).deviceID, id)
+        XCTAssertNotEqual(AppSettings(defaults: db).deviceID, id)
+    }
+
     func testSimulatePrintPersists() {
         let suite = "test.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

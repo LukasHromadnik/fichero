@@ -27,6 +27,9 @@ final class PrinterSession: NSObject, ObservableObject {
     /// Name for "Připojuji k …" while connecting to the remembered printer.
     var knownPrinterName: String? { settings.printerName.map(StatusText.displayName) }
 
+    /// Key for the label counter: remembered serial, else printer name.
+    var counterKey: String? { PrinterKey.resolve(serial: settings.printerSerial, name: settings.printerName) }
+
     var canPrint: Bool {
         if case .ready = state { return !busy }
         return false
@@ -93,6 +96,7 @@ final class PrinterSession: NSObject, ObservableObject {
         if let p = peripheral { central.cancelPeripheralConnection(p) }
         settings.printerID = nil
         settings.printerName = nil
+        settings.printerSerial = nil
         teardown()
         state = .searching
         start()
@@ -159,6 +163,7 @@ final class PrinterSession: NSObject, ObservableObject {
         let t = BLETransport(peripheral: p, write: write)
         transport = t
         let name = names[p.identifier] ?? p.name ?? settings.printerName ?? "Tiskárna"
+        if p.identifier != settings.printerID { settings.printerSerial = nil }
         settings.printerID = p.identifier
         settings.printerName = name
         state = .ready(name: name)
@@ -196,6 +201,9 @@ final class PrinterSession: NSObject, ObservableObject {
         if let r = try? runner(),
            let sn = try? await serial({ try await r.readSerial() }) {
             log("serial \"\(sn.text)\" [\(sn.hex)]")
+            if !sn.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                settings.printerSerial = sn.text
+            }
         }
         await refreshStatus()
     }

@@ -20,7 +20,7 @@ Vědět, kolik štítků zbývá v roli vložené v tiskárně, aby role nedošl
 - Historie rolí a statistiky spotřeby.
 - Odhad, na kolik dní role vystačí.
 - Notifikace (push / lokální) o docházející roli.
-- Upozornění na hlavní obrazovce mimo stavovou kapsli (scénáře 6).
+- Upozornění na hlavní obrazovce mimo stavovou kapsli (viz zadání stavové kapsle).
 - Blokování tisku podle počítadla.
 - Ruční úprava čísla „Použito“ (jediný zásah uživatele je založení nové role).
 
@@ -233,36 +233,7 @@ Pravidla se vyhodnocují shora, platí první, které sedí:
 
 ### 6. Stavová kapsle na hlavní obrazovce
 
-Kapsle dnes v připojeném stavu ukazuje `● FICHERO_5836  87 %` (název a baterie).
-
-**6.1 Dostatek štítků**
-- Za předpokladu, že připojená tiskárna má roli v pásmu výchozí barvy (scénář 4)
-- Pak kapsle počet štítků neukazuje
-
-**6.2 Docházejí**
-- Za předpokladu, že připojená tiskárna má Celkem 120 a Zbývá 30
-- Pak kapsle za baterií ukazuje `· 30 štítků` oranžově
-
-**6.3 Skoro prázdno**
-- Za předpokladu, že připojená tiskárna má Celkem 120 a Zbývá 3
-- Pak kapsle ukazuje `· 3 štítky` červeně
-
-**6.4 Nula a záporný stav**
-- Za předpokladu, že Zbývá je 0 nebo záporné (např. −3)
-- Pak kapsle ukazuje `· 0 štítků` červeně
-- A skutečné záporné číslo je vidět jen v Nastavení (scénář 4.5)
-
-**6.5 Skloňování**
-- Pak se používá 0 → `0 štítků`, 1 → `1 štítek`, 2–4 → `2 štítky`, 5 a víc → `5 štítků`
-
-**6.6 Bez role nebo bez připojení**
-- Za předpokladu, že připojená tiskárna nemá roli, nebo tiskárna není připojená
-- Pak kapsle počet štítků neukazuje
-
-**6.7 Aktualizace po tisku**
-- Za předpokladu, že Zbývá je 31 z 120 (výchozí barva)
-- Když vytisknu štítek
-- Pak se v kapsli objeví `· 30 štítků` oranžově
+Nahrazeno zadáním `2026-11-25-status-pill-design.md` (ikonka štítků místo textu). Barvy podle oddílu 4 platí dál.
 
 ### 7. Ladění
 

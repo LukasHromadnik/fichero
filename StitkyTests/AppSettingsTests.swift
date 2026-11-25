@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import Stitky
 
 final class AppSettingsTests: XCTestCase {
@@ -38,6 +39,19 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(after.printerName, "Real")
         XCTAssertEqual(after.printerSerial, "REAL1")
         XCTAssertEqual(after.density, .thick)
+    }
+
+    func testFakeHistoryStoreUsesOwnFile() throws {
+        let name = "Test-\(UUID().uuidString)"
+        let container = HistoryContainer.make(localStoreName: name)
+        let url = try XCTUnwrap(container.configurations.first?.url)
+        defer {
+            for suffix in ["", "-shm", "-wal"] {
+                try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appending(path: "\(name).store\(suffix)"))
+            }
+        }
+        XCTAssertEqual(url.lastPathComponent, "\(name).store")
+        XCTAssertNotEqual(url.lastPathComponent, "default.store")
     }
 
     func testDeviceIDIsStable() {

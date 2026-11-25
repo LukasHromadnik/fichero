@@ -10,7 +10,9 @@ enum HistoryContainer {
         let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         var configs: [ModelConfiguration] = []
         if let name = localStoreName {
-            configs.append(ModelConfiguration(name, cloudKitDatabase: .none))
+            let dir = URL.applicationSupportDirectory
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            configs.append(ModelConfiguration(name, url: dir.appending(path: "\(name).store"), cloudKitDatabase: .none))
         } else if !isTesting {
             configs.append(ModelConfiguration(cloudKitDatabase: .private(cloudKitID)))
             configs.append(ModelConfiguration(cloudKitDatabase: .none))

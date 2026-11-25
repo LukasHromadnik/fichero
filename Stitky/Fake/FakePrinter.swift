@@ -64,6 +64,8 @@ final class FakePrinter: PrinterLink {
         if state.link == .on { scheduleConnect() }
     }
 
+    /// Unlike CoreBluetooth this does not emit `linkDisconnected` for an established connection:
+    /// the session only cancels a live connection in `forget()`, after which it ignores the event anyway.
     func cancel(_ id: UUID) {
         guard id == Self.id else { return }
         pendingConnect = false

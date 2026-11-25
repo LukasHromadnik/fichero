@@ -5,6 +5,9 @@ import XCTest
 /// Drives the real `PrinterSession` against `FakePrinter` (spec section 3 and later 4).
 @MainActor
 final class PrinterSessionFakeTests: XCTestCase {
+    /// Settings of the session made last by `makeSession`.
+    private var settings: AppSettings!
+
     /// Fresh settings, fake printer with `connectDelay=0`, `printTime=0`, then `query` applied.
     private func makeSession(query: String = "", connectTimeout: Duration = .milliseconds(300),
                              configure: (inout FakePrinterState) -> Void = { _ in }) -> (PrinterSession, FakePrinter) {
@@ -15,11 +18,14 @@ final class PrinterSessionFakeTests: XCTestCase {
         let fake = FakePrinter(state: state, log: { _ in })
         if !query.isEmpty { fake.apply(query: query) }
         let settings = AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        self.settings = settings
         let session = PrinterSession(settings: settings, link: fake, connectTimeout: connectTimeout, retryDelay: .zero)
         return (session, fake)
     }
 
-    /// Polls `cond` every 10 ms; fails the test if it does not hold within `timeout`.
+    private struct WaitTimeout: Error {}
+
+    /// Polls `cond` every 10 ms; fails the test and throws if it does not hold within `timeout`.
     func waitUntil(_ timeout: Duration = .seconds(2), file: StaticString = #filePath, line: UInt = #line,
                    _ cond: @MainActor () -> Bool) async throws {
         let clock = ContinuousClock()
@@ -27,7 +33,7 @@ final class PrinterSessionFakeTests: XCTestCase {
         while !cond() {
             guard clock.now < deadline else {
                 XCTFail("condition not met within \(timeout)", file: file, line: line)
-                return
+                throw WaitTimeout()
             }
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -125,7 +131,14 @@ final class PrinterSessionFakeTests: XCTestCase {
         XCTAssertEqual(session.state, ready)
         XCTAssertNil(session.model)
         XCTAssertNil(session.firmware)
+        // Battery and status are queried 3 times each, all unanswered.
+        try await waitUntil(.seconds(15)) {
+            fake.received.filter { $0 == .battery }.count >= 3 && fake.received.filter { $0 == .status }.count >= 3
+        }
         XCTAssertNil(session.battery)
+        XCTAssertFalse(session.charging)
+        XCTAssertNil(session.lastError)
+        XCTAssertNil(session.model)
     }
 
     // Review focus 5
@@ -178,6 +191,100 @@ final class PrinterSessionFakeTests: XCTestCase {
         try await waitUntil { session.battery != nil }
         XCTAssertEqual(Array(fake.received.prefix(before.count)), before)
         XCTAssertEqual(fake.received.filter { $0 == .model }.count, 2)
+    }
+
+    // MARK: - Printing (spec section 4)
+
+    private func connected(query: String = "", configure: (inout FakePrinterState) -> Void = { _ in }) async throws
+        -> (PrinterSession, FakePrinter) {
+        let (session, fake) = makeSession(query: query, connectTimeout: .seconds(5), configure: configure)
+        session.start()
+        try await waitUntil { session.state == self.ready }
+        if query.contains("reply=none") { return (session, fake) }
+        try await waitUntil { session.battery != nil }
+        return (session, fake)
+    }
+
+    // 4.1
+    func testPrintSucceeds() async throws {
+        let (session, fake) = try await connected()
+        let before = fake.received.count
+        let ok = await session.print(.blank240)
+        XCTAssertTrue(ok)
+        XCTAssertNil(session.lastError)
+        let during = Array(fake.received.dropFirst(before))
+        let i = try XCTUnwrap(during.firstIndex(of: .raster(rows: 240)))
+        XCTAssertEqual(Array(during[i...].prefix(3)), [.raster(rows: 240), .formFeed, .stop])
+    }
+
+    // 4.2
+    func testPrinterProblemBlocksRaster() async throws {
+        for (query, text) in [("cover=1", "Otevřené víko"), ("nopaper=1", "Došel papír"), ("overheat=1", "Tiskárna se přehřála")] {
+            let (session, fake) = try await connected(query: query)
+            let ok = await session.print(.blank240)
+            XCTAssertFalse(ok, query)
+            XCTAssertEqual(session.lastError, text, query)
+            XCTAssertFalse(fake.received.contains { if case .raster = $0 { return true } else { return false } }, query)
+        }
+    }
+
+    // 4.3
+    func testRejected() async throws {
+        let (session, fake) = try await connected()
+        fake.apply(query: "reply=reject")
+        let ok = await session.print(.blank240)
+        XCTAssertFalse(ok)
+        XCTAssertEqual(session.lastError, "Tiskárna tisk odmítla")
+    }
+
+    // 4.4
+    func testNoReply() async throws {
+        let (session, fake) = try await connected()
+        fake.apply(query: "reply=none")
+        let ok = await session.print(.blank240)
+        XCTAssertFalse(ok)
+        XCTAssertEqual(session.lastError, "Tisk nedokončen (vypršel čas)")
+    }
+
+    // 4.5
+    func testDropDuringPrintThenReconnects() async throws {
+        let (session, fake) = try await connected(query: "drop=print")
+        let ok = await session.print(.blank240)
+        XCTAssertFalse(ok)
+        XCTAssertEqual(session.lastError, "Tiskárna se odpojila")
+        try await waitUntil { fake.readyCount == 2 && session.state == self.ready }
+        let again = await session.print(.blank240)
+        XCTAssertTrue(again)
+        XCTAssertNil(session.lastError)
+    }
+
+    // 4.6
+    func testSimulatedPrintSendsNoRaster() async throws {
+        let (session, fake) = try await connected()
+        settings.simulatePrint = true
+        let before = fake.received.count
+        let ok = await session.print(.blank240)
+        XCTAssertTrue(ok)
+        let during = Array(fake.received.dropFirst(before))
+        guard case .density = during.first else { return XCTFail("first command \(during)") }
+        XCTAssertEqual(Array(during.dropFirst().prefix(2)), [.status, .paperGap])
+        for c in during {
+            switch c {
+            case .raster, .wakeup, .enable, .formFeed, .stop: XCTFail("unexpected \(c)")
+            default: break
+            }
+        }
+    }
+
+    // Review focus 2
+    func testPrinterOffDuringPrint() async throws {
+        let (session, fake) = try await connected { $0.printTime = .seconds(3) }
+        let task = Task { await session.print(.blank240) }
+        try await waitUntil { fake.received.contains { if case .raster = $0 { return true } else { return false } } }
+        fake.apply(query: "link=off")
+        let ok = await task.value
+        XCTAssertFalse(ok)
+        XCTAssertEqual(session.lastError, "Tiskárna se odpojila")
     }
 
     func testApplyLogsLines() {

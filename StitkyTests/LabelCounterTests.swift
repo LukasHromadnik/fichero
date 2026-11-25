@@ -91,12 +91,6 @@ final class LabelCounterTests: XCTestCase {
         XCTAssertEqual(CounterText.settings(CounterStatus(remaining: -3, total: 120)), "\u{2212}3 / 120")
     }
 
-    func testPillText() {
-        let cases: [(Int, String)] = [(0, "0 štítků"), (-3, "0 štítků"), (1, "1 štítek"), (2, "2 štítky"),
-                                      (4, "4 štítky"), (5, "5 štítků"), (30, "30 štítků")]
-        for (n, text) in cases { XCTAssertEqual(CounterText.pill(remaining: n), text) }
-    }
-
     // MARK: CounterRecorder
 
     func testRecorderSkipsSimulated() throws {

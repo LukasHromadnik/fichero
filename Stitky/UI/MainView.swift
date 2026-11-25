@@ -256,23 +256,17 @@ struct StatusPill: View {
                     Text("Připojuji k \(session.knownPrinterName ?? "tiskárně")…").fontWeight(.semibold)
                 }
             case .ready(let name):
-                pill {
-                    dot(.green)
-                    Text(StatusText.displayName(name)).fontWeight(.semibold)
-                    if let b = session.battery {
-                        let t = StatusText.battery(percent: b, charging: session.charging)
-                        Text(t.text)
-                            .foregroundStyle(t.isLow ? Color.red : Color.secondary)
-                            .fontWeight(t.isLow ? .semibold : .regular)
-                    }
-                    if let key = session.counterKey,
-                       let s = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key),
-                       s.level != .normal {
-                        Text("· " + CounterText.pill(remaining: s.remaining))
-                            .fontWeight(.semibold)
-                            .foregroundStyle(s.level == .critical ? Color.red : Color.orange)
-                    }
+                let displayName = StatusText.displayName(name)
+                let battery = BatteryBadge.of(percent: session.battery, charging: session.charging)
+                let labels = session.counterKey.flatMap {
+                    LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: $0)
                 }
+                pill {
+                    ReadyPillContent(name: displayName, battery: battery, labels: labels?.level)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(StatusText.pillAccessibility(
+                    name: displayName, percent: session.battery, battery: battery, labels: labels))
             case .notFound:
                 Button { session.retry() } label: {
                     pill {
@@ -298,6 +292,46 @@ struct StatusPill: View {
             .padding(.horizontal, 14).padding(.vertical, 8)
             .background(Color(.secondarySystemGroupedBackground), in: Capsule())
     }
+}
+
+/// Connected-state pill content: green dot, name and warning icons (battery first, then labels).
+struct ReadyPillContent: View {
+    let name: String
+    let battery: BatteryBadge?
+    let labels: CounterLevel?
+
+    var body: some View {
+        Circle().fill(Color.green).frame(width: 8, height: 8)
+        Text(name).fontWeight(.semibold)
+        if let battery {
+            switch battery {
+            case .charging: Image(systemName: "battery.100percent.bolt").foregroundStyle(.blue)
+            case .critical: Image(systemName: "battery.0percent").foregroundStyle(.red)
+            case .low: Image(systemName: "battery.25percent").foregroundStyle(.orange)
+            }
+        }
+        if let labels, labels != .normal {
+            Image(systemName: "tag.fill").foregroundStyle(labels == .critical ? Color.red : Color.orange)
+        }
+    }
+}
+
+#Preview("Kapsle – připojeno") {
+    let cases: [(BatteryBadge?, CounterLevel?)] = [
+        (nil, nil), (.low, nil), (.critical, nil), (.charging, nil),
+        (nil, .low), (nil, .critical), (.low, .critical), (.charging, .low),
+    ]
+    VStack(spacing: 12) {
+        ForEach(cases.indices, id: \.self) { i in
+            HStack(spacing: 8) { ReadyPillContent(name: "FICHERO_5836", battery: cases[i].0, labels: cases[i].1) }
+                .lineLimit(1)
+                .font(.subheadline)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+        }
+    }
+    .padding()
+    .background(Color(.systemGroupedBackground))
 }
 
 struct InfoCard: View {

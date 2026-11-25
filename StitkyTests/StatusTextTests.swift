@@ -2,15 +2,35 @@ import XCTest
 @testable import Stitky
 
 final class StatusTextTests: XCTestCase {
-    func testBatteryText() {
-        XCTAssertEqual(StatusText.battery(percent: 100, charging: false).text, "100 %")
-        XCTAssertFalse(StatusText.battery(percent: 100, charging: false).isLow)
-        XCTAssertEqual(StatusText.battery(percent: 12, charging: false).text, "12 % – nabij")
-        XCTAssertTrue(StatusText.battery(percent: 12, charging: false).isLow)
-        XCTAssertTrue(StatusText.battery(percent: 15, charging: false).isLow)
-        XCTAssertFalse(StatusText.battery(percent: 16, charging: false).isLow)
-        XCTAssertEqual(StatusText.battery(percent: 12, charging: true).text, "nabíjí se")
-        XCTAssertFalse(StatusText.battery(percent: 12, charging: true).isLow)
+    func testBatteryBadge() {
+        XCTAssertNil(BatteryBadge.of(percent: 80, charging: false))
+        XCTAssertNil(BatteryBadge.of(percent: 21, charging: false))
+        XCTAssertEqual(BatteryBadge.of(percent: 20, charging: false), .low)
+        XCTAssertEqual(BatteryBadge.of(percent: 11, charging: false), .low)
+        XCTAssertEqual(BatteryBadge.of(percent: 10, charging: false), .critical)
+        XCTAssertEqual(BatteryBadge.of(percent: 0, charging: false), .critical)
+        XCTAssertNil(BatteryBadge.of(percent: nil, charging: false))
+        XCTAssertEqual(BatteryBadge.of(percent: 5, charging: true), .charging)
+        XCTAssertEqual(BatteryBadge.of(percent: 80, charging: true), .charging)
+        XCTAssertEqual(BatteryBadge.of(percent: nil, charging: true), .charging)
+    }
+
+    func testPillAccessibility() {
+        let n = "FICHERO_5836"
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: nil,
+                                                    labels: CounterStatus(remaining: 87, total: 120)), n)
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 12, battery: .low,
+                                                    labels: CounterStatus(remaining: 30, total: 120)),
+                       "FICHERO_5836, slabá baterie 12 %, docházejí štítky, zbývá 30")
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 8, battery: .critical, labels: nil),
+                       "FICHERO_5836, slabá baterie 8 %")
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: .charging, labels: nil),
+                       "FICHERO_5836, nabíjí se, 80 %")
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: nil, battery: .charging, labels: nil),
+                       "FICHERO_5836, nabíjí se")
+        XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: nil,
+                                                    labels: CounterStatus(remaining: -3, total: 120)),
+                       "FICHERO_5836, docházejí štítky, zbývá 0")
     }
 
     func testErrorHints() {

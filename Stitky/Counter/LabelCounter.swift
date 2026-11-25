@@ -60,13 +60,4 @@ enum CounterText {
         let r = s.remaining < 0 ? "\u{2212}\(-s.remaining)" : "\(s.remaining)"
         return "\(r) / \(s.total)"
     }
-
-    static func pill(remaining: Int) -> String {
-        let n = max(0, remaining)
-        switch n {
-        case 1: return "1 štítek"
-        case 2...4: return "\(n) štítky"
-        default: return "\(n) štítků"
-        }
-    }
 }

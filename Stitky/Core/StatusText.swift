@@ -1,13 +1,37 @@
 import Foundation
 
 /// User-facing Czech texts derived from printer state.
-enum StatusText {
-    static let lowBatteryThreshold = 15
+/// Battery icon shown in the status pill; nil means no icon.
+enum BatteryBadge: Equatable {
+    case charging, low, critical
 
-    static func battery(percent: Int, charging: Bool) -> (text: String, isLow: Bool) {
-        if charging { return ("nabíjí se", false) }
-        if percent <= lowBatteryThreshold { return ("\(percent) % – nabij", true) }
-        return ("\(percent) %", false)
+    static func of(percent: Int?, charging: Bool) -> BatteryBadge? {
+        if charging { return .charging }
+        guard let percent else { return nil }
+        if percent <= 10 { return .critical }
+        if percent <= 20 { return .low }
+        return nil
+    }
+}
+
+/// User-facing Czech texts derived from printer state.
+enum StatusText {
+    /// VoiceOver label of the connected status pill, e.g. "FICHERO_5836, slabá baterie 12 %".
+    static func pillAccessibility(name: String, percent: Int?, battery: BatteryBadge?, labels: CounterStatus?) -> String {
+        var parts = [name]
+        switch battery {
+        case .low?, .critical?:
+            if let percent { parts.append("slabá baterie \(percent) %") } else { parts.append("slabá baterie") }
+        case .charging?:
+            parts.append("nabíjí se")
+            if let percent { parts.append("\(percent) %") }
+        case nil:
+            break
+        }
+        if let labels, labels.level != .normal {
+            parts.append("docházejí štítky, zbývá \(max(0, labels.remaining))")
+        }
+        return parts.joined(separator: ", ")
     }
 
     /// Short advice shown after an error title, e.g. "Došel papír – vlož novou roli štítků."

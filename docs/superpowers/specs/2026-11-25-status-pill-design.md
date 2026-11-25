@@ -76,15 +76,9 @@ Hranice ≤ 10 % nahrazuje dnešní `StatusText.lowBatteryThreshold` (15 %).
 - Pak kapsle ukazuje modrou ikonku `battery.100percent.bolt`, bez ohledu na procenta (i při 80 % nebo 5 %)
 - A ikonka je vidět, i když procenta ještě nebyla přečtena
 
-**2.5 Konec nabíjení**
-- Za předpokladu, že se tiskárna nabíjela a má 80 %
-- Když ji odpojím od nabíječky
-- Pak modrá ikonka zmizí a platí pravidla podle procent (zde žádná ikonka)
+**2.5–2.6 Změna za běhu**
 
-**2.6 Změna za běhu**
-- Za předpokladu, že baterie má 21 % a ikonka není vidět
-- Když tiskárna nahlásí 20 %
-- Pak se objeví oranžová ikonka bez restartu aplikace
+Nahrazeno zadáním `2026-11-25-battery-refresh-design.md`: hodnoty se načítají jen při připojení, po tisku, při návratu do aplikace a při otevření Nastavení (pravidelné dotazování by rozbilo automatické vypnutí tiskárny).
 
 ### 3. Štítky
 

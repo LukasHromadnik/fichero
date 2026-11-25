@@ -42,6 +42,15 @@ final class FakePrinterStateTests: XCTestCase {
                              "fake ignored cover=2", "fake ignored link=maybe"])
     }
 
+    func testOutOfRangeDurationIgnored() {
+        var s = FakePrinterState()
+        let log = s.apply(query: "printTime=1e300&connectDelay=3601&printTime=-1")
+        XCTAssertEqual(s, FakePrinterState())
+        XCTAssertEqual(log, ["fake ignored printTime=1e300", "fake ignored connectDelay=3601", "fake ignored printTime=-1"])
+        s.apply(query: "printTime=3600")
+        XCTAssertEqual(s.printTime, .seconds(3600))
+    }
+
     func testResetAppliedFirstRegardlessOfOrder() {
         var s = FakePrinterState()
         s.apply(query: "battery=10&cover=1")

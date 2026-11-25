@@ -30,7 +30,8 @@ struct FakePrinterState: Equatable {
     /// (`fake cover=1` / `fake ignored foo=1`) in query order.
     @discardableResult
     mutating func apply(query: String) -> [String] {
-        guard query != "on", let items = URLComponents(string: "x:?" + query)?.queryItems else { return [] }
+        guard query != "on" else { return [] }
+        guard let items = URLComponents(string: "x:?" + query)?.queryItems else { return ["fake ignored \(query)"] }
         var log: [String] = []
         if items.contains(where: { $0.name == "reset" && $0.value == "1" }) {
             self = FakePrinterState()
@@ -46,7 +47,7 @@ struct FakePrinterState: Equatable {
     private mutating func set(_ key: String, _ value: String) -> Bool {
         func flag() -> Bool? { value == "1" ? true : value == "0" ? false : nil }
         func duration() -> Duration? {
-            guard let seconds = Double(value), seconds.isFinite, seconds >= 0 else { return nil }
+            guard let seconds = Double(value), (0...3600).contains(seconds) else { return nil }
             return .seconds(seconds)
         }
         switch key {

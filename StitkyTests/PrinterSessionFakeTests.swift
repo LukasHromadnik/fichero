@@ -7,6 +7,13 @@ import XCTest
 final class PrinterSessionFakeTests: XCTestCase {
     /// Settings of the session made last by `makeSession`.
     private var settings: AppSettings!
+    private var suites: [String] = []
+
+    override func tearDown() {
+        for suite in suites { UserDefaults().removePersistentDomain(forName: suite) }
+        suites = []
+        super.tearDown()
+    }
 
     /// Fresh settings, fake printer with `connectDelay=0`, `printTime=0`, then `query` applied.
     private func makeSession(query: String = "", connectTimeout: Duration = .milliseconds(300),
@@ -17,7 +24,9 @@ final class PrinterSessionFakeTests: XCTestCase {
         configure(&state)
         let fake = FakePrinter(state: state, log: { _ in })
         if !query.isEmpty { fake.apply(query: query) }
-        let settings = AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let suite = UUID().uuidString
+        suites.append(suite)
+        let settings = AppSettings(defaults: UserDefaults(suiteName: suite)!)
         self.settings = settings
         let session = PrinterSession(settings: settings, link: fake, connectTimeout: connectTimeout, retryDelay: .zero)
         return (session, fake)

@@ -14,6 +14,8 @@ final class BLELink: NSObject, PrinterLink {
     private var central: CBCentralManager!
     /// Peripherals seen via discovery or retrieval, so the session can refer to them by UUID.
     private var peripherals: [UUID: CBPeripheral] = [:]
+    /// Ids we called `connect` on and have not yet seen fail, disconnect or cancel; their peripherals must stay retained.
+    private var connecting: Set<UUID> = []
     /// Write characteristic waiting for the notify subscription to be confirmed.
     private var pendingWrites: [UUID: CBCharacteristic] = [:]
     /// The most recently created transport; receives notifications from its peripheral.
@@ -40,18 +42,30 @@ final class BLELink: NSObject, PrinterLink {
 
     func scan() { central.scanForPeripherals(withServices: nil) }
 
-    func stopScan() { central.stopScan() }
+    /// Stops scanning and forgets peripherals seen only while scanning (`knows`/`connect` re-retrieve by id).
+    func stopScan() {
+        central.stopScan()
+        peripherals = peripherals.filter { connecting.contains($0.key) }
+    }
 
     func connect(_ id: UUID) {
-        guard let p = peripherals[id] else { return }
+        guard let p = peripherals[id] ?? central.retrievePeripherals(withIdentifiers: [id]).first else { return }
+        peripherals[id] = p
+        connecting.insert(id)
         p.delegate = self
         central.connect(p)
     }
 
     func cancel(_ id: UUID) {
         drop(id)
-        guard let p = peripherals[id] else { return }
-        central.cancelPeripheralConnection(p)
+        let p = peripherals[id]
+        forget(id)
+        if let p { central.cancelPeripheralConnection(p) }
+    }
+
+    private func forget(_ id: UUID) {
+        connecting.remove(id)
+        peripherals[id] = nil
     }
 
     /// Forget per-connection state of `id`; its transport (if any) stops accepting work.
@@ -97,6 +111,7 @@ extension BLELink: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
         MainActor.assumeIsolated {
             drop(p.identifier)
+            forget(p.identifier)
             delegate?.linkFailedToConnect(p.identifier)
         }
     }
@@ -104,6 +119,7 @@ extension BLELink: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
         MainActor.assumeIsolated {
             drop(p.identifier)
+            forget(p.identifier)
             delegate?.linkDisconnected(p.identifier)
         }
     }

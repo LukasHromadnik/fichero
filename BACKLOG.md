@@ -13,7 +13,9 @@ Cíl: úplně se zbavit oficiální aplikace.
 
 ## Hned po počítadle štítků
 
-- [ ] **Předělat stavovou kapsli tiskárny na hlavní obrazovce.** Autor chce začít hned po dokončení počítadla štítků (`feature/label-counter`, zadání `docs/superpowers/specs/2026-11-25-label-counter-design.md`). Kapsle teď ukazuje název, baterii a nově i docházející štítky (`MainView`, `pill { … }`). Rozsah předělání ještě není zadaný, začne se brainstormingem.
+- [x] **Předělat stavovou kapsli tiskárny na hlavní obrazovce.** Hotovo 2026-11-25: ikonky baterie a štítků jen v kritickém pásmu (`docs/superpowers/specs/2026-11-25-status-pill-design.md`).
+- [x] **Načítání baterie a baterie v Nastavení.** Hotovo 2026-11-25: načtení jen při událostech, protože každý dotaz vynuluje automatické vypnutí tiskárny (`docs/superpowers/specs/2026-11-25-battery-refresh-design.md`). Ověřeno na iPhonu: tiskárna se s otevřenou aplikací vypne po ~5 min.
+- [ ] Drobnosti z review načítání baterie: načtení i po Ovládacím centru (zadání říká „z pozadí“), výpis `battery …` i při neúspěšném čtení, nesloučené souběžné načtení, `BatteryBadge.color` v `MainView.swift`.
 
 ## Funkce
 

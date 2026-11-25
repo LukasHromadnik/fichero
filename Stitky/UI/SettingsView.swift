@@ -1,9 +1,11 @@
 import SwiftUI
+import SwiftData
 
 struct SettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     private var connected: Bool {
         if case .ready = session.state { return true }
@@ -35,7 +37,14 @@ struct SettingsView: View {
                         Text("Posun napříč ") + Text("\(signed(settings.calibration.acrossShift)) px").foregroundStyle(.secondary)
                     }
                     Button("Vytisknout testovací vzor") {
-                        Task { await session.print(TestPattern.render(spec: settings.spec, cal: settings.calibration)) }
+                        Task {
+                            let simulated = settings.simulatePrint
+                            let key = session.counterKey
+                            if await session.print(TestPattern.render(spec: settings.spec, cal: settings.calibration)) {
+                                CounterRecorder.printed(printerKey: key, deviceID: settings.deviceID,
+                                                        simulated: simulated, in: modelContext)
+                            }
+                        }
                     }
                     .disabled(!session.canPrint)
                     Button("Obnovit výchozí kalibraci") { settings.resetCalibration() }

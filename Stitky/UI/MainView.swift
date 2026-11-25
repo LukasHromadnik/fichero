@@ -195,12 +195,16 @@ struct MainView: View {
         let enabled = session.canPrint && r.canPrint && !printedFlash
         Button {
             Task {
+                let simulated = settings.simulatePrint
+                let key = session.counterKey
                 if await session.print(r.bitmap) {
                     do {
                         try HistoryStore.record(text: text, lengthMM: settings.spec.lengthMM, in: modelContext)
                     } catch {
                         print("[STITKY] history record: \(error)")
                     }
+                    CounterRecorder.printed(printerKey: key, deviceID: settings.deviceID,
+                                            simulated: simulated, in: modelContext)
                     printedCount += 1
                     printedFlash = true
                     try? await Task.sleep(for: .seconds(1.5))

@@ -96,4 +96,29 @@ final class LabelCounterTests: XCTestCase {
                                       (4, "4 štítky"), (5, "5 štítků"), (30, "30 štítků")]
         for (n, text) in cases { XCTAssertEqual(CounterText.pill(remaining: n), text) }
     }
+
+    // MARK: CounterRecorder
+
+    func testRecorderSkipsSimulated() throws {
+        try LabelCounter.startRoll(printerKey: "SN1", total: 10, in: context)
+        CounterRecorder.printed(printerKey: "SN1", deviceID: "A", simulated: true, in: context)
+        XCTAssertEqual(try status()?.remaining, 10)
+    }
+
+    func testRecorderSkipsMissingKey() throws {
+        try LabelCounter.startRoll(printerKey: "SN1", total: 10, in: context)
+        CounterRecorder.printed(printerKey: nil, deviceID: "A", simulated: false, in: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<RollTally>()), 0)
+    }
+
+    func testRecorderCounts() throws {
+        try LabelCounter.startRoll(printerKey: "SN1", total: 10, in: context)
+        CounterRecorder.printed(printerKey: "SN1", deviceID: "A", simulated: false, in: context)
+        XCTAssertEqual(try status()?.remaining, 9)
+    }
+
+    func testStartRollWrapperCreatesRoll() throws {
+        CounterRecorder.startRoll(printerKey: "SN1", total: 120, in: context)
+        XCTAssertEqual(try status(), CounterStatus(remaining: 120, total: 120))
+    }
 }

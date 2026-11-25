@@ -11,6 +11,10 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] **Implementace**, jen pokud průzkum vyjde. Pojistky: baterie aspoň 50 %, potvrzení uživatelem, kontrola verze po restartu tiskárny.
   - Protokol aktualizace popsaný v 0xMH (`docs/PROTOCOL.md`) je **netestovaný** a chybí v něm výpočet kontrolního součtu.
 
+## Hned po počítadle štítků
+
+- [ ] **Předělat stavovou kapsli tiskárny na hlavní obrazovce.** Autor chce začít hned po dokončení počítadla štítků (`feature/label-counter`, zadání `docs/superpowers/specs/2026-11-25-label-counter-design.md`). Kapsle teď ukazuje název, baterii a nově i docházející štítky (`MainView`, `pill { … }`). Rozsah předělání ještě není zadaný, začne se brainstormingem.
+
 ## Funkce
 
 - [ ] Počet kopií

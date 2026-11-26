@@ -272,9 +272,14 @@ struct StatusPill: View {
                     pill {
                         dot(.orange)
                         Text("Tiskárna nenalezena").fontWeight(.semibold).foregroundStyle(.primary)
-                        Text("· zkusit znovu").foregroundStyle(Color.accentColor)
+                        Image(systemName: "arrow.clockwise")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.accentColor)
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Tiskárna nenalezena, zkusit znovu")
+                .accessibilityAddTraits(.isButton)
             case .bluetoothOff:
                 pill { dot(.red); Text("Bluetooth je vypnutý").fontWeight(.semibold) }
             case .unauthorized:

@@ -15,6 +15,9 @@ final class PrinterSession: ObservableObject {
     @Published private(set) var firmware: String?
     @Published private(set) var busy = false
     @Published private(set) var charging = false
+    /// Printer auto-off time in minutes; nil = not read yet or not connected.
+    @Published private(set) var autoOff: Int?
+    @Published private(set) var savingAutoOff = false
     @Published var lastError: String? { didSet { if let e = lastError { log("error \(e)") } } }
 
     /// No printer remembered yet (first launch or after "Zapomenout tiskárnu").
@@ -154,6 +157,8 @@ final class PrinterSession: ObservableObject {
         peripheralID = nil
         battery = nil
         charging = false
+        autoOff = nil
+        savingAutoOff = false
     }
 
     private func didBecomeReady(_ id: UUID, name advertised: String?, transport t: ConnectedTransport) {
@@ -205,6 +210,11 @@ final class PrinterSession: ObservableObject {
                 settings.printerSerial = trimmed
             }
         }
+        if let r = try? runner(),
+           let v = try? await retrying(times: 3, delay: retryDelay, { try await self.serial { try await r.readAutoOff() } }) {
+            autoOff = v
+            log("autoOff \(v)")
+        }
         await refreshStatus()
     }
 
@@ -236,6 +246,25 @@ final class PrinterSession: ObservableObject {
         }
         guard gotReply else { return }
         log("battery \(battery.map(String.init) ?? "-") charging \(charging)")
+    }
+
+    /// Writes the printer's auto-off time. Shows the new value right away and reverts it on failure.
+    /// Returns true when the printer confirmed. Failures are not put in `lastError`; the UI alerts.
+    func setAutoOff(_ minutes: Int) async -> Bool {
+        guard case .ready = state, !busy, !savingAutoOff else { return false }
+        let old = autoOff
+        autoOff = minutes
+        savingAutoOff = true
+        defer { savingAutoOff = false }
+        do {
+            let r = try runner()
+            try await serial { try await r.writeAutoOff(minutes) }
+            log("autoOff set \(minutes)")
+            return true
+        } catch {
+            if transport != nil { autoOff = old }  // after teardown it stays nil
+            return false
+        }
     }
 
     /// Prints the bitmap. Returns true on success; failures land in `lastError`.

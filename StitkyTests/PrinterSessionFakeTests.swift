@@ -140,14 +140,15 @@ final class PrinterSessionFakeTests: XCTestCase {
         XCTAssertEqual(session.state, ready)
         XCTAssertNil(session.model)
         XCTAssertNil(session.firmware)
-        // Battery and status are queried 3 times each, all unanswered.
-        try await waitUntil(.seconds(20)) {
+        // Auto-off, battery and status are queried 3 times each, all unanswered.
+        try await waitUntil(.seconds(30)) {
             fake.received.filter { $0 == .battery }.count >= 3 && fake.received.filter { $0 == .status }.count >= 3
         }
         XCTAssertNil(session.battery)
         XCTAssertFalse(session.charging)
         XCTAssertNil(session.lastError)
         XCTAssertNil(session.model)
+        XCTAssertNil(session.autoOff)
     }
 
     // Review focus 5
@@ -298,6 +299,72 @@ final class PrinterSessionFakeTests: XCTestCase {
         let ok = await task.value
         XCTAssertFalse(ok)
         XCTAssertEqual(session.lastError, "Tiskárna se odpojila")
+    }
+
+    // MARK: - Auto-off
+
+    // 3.1
+    func testConnectReadsAutoOff() async throws {
+        let (session, _) = makeSession(query: "autoOff=15")
+        session.start()
+        try await waitUntil { session.autoOff == 15 }
+    }
+
+    // 4.1, 4.6
+    func testSetAutoOff() async throws {
+        let (session, fake) = makeSession()
+        session.start()
+        try await waitUntil { session.autoOff == 5 }
+        let ok = await session.setAutoOff(10)
+        XCTAssertTrue(ok)
+        XCTAssertEqual(session.autoOff, 10)
+        XCTAssertFalse(session.savingAutoOff)
+        XCTAssertEqual(fake.state.autoOff, 10)
+    }
+
+    // 4.4
+    func testSetAutoOffNoReplyReverts() async throws {
+        let (session, fake) = makeSession()
+        session.start()
+        try await waitUntil { session.autoOff == 5 }
+        fake.apply(query: "reply=none")
+        let ok = await session.setAutoOff(10)
+        XCTAssertFalse(ok)
+        XCTAssertEqual(session.autoOff, 5)
+        XCTAssertFalse(session.savingAutoOff)
+    }
+
+    // Review Focus 1
+    func testSetAutoOffDisconnectedMidWrite() async throws {
+        let (session, fake) = makeSession()
+        session.start()
+        try await waitUntil { session.autoOff == 5 }
+        fake.apply(query: "reply=none")
+        let task = Task { await session.setAutoOff(10) }
+        try await waitUntil { session.savingAutoOff }
+        fake.apply(query: "link=off")
+        let result = await task.value
+        XCTAssertFalse(result)
+        XCTAssertNil(session.autoOff)  // teardown happened
+    }
+
+    // Review Focus 4
+    func testForgetClearsAutoOff() async throws {
+        let (session, _) = makeSession()
+        session.start()
+        try await waitUntil { session.autoOff == 5 }
+        session.forget()
+        XCTAssertNil(session.autoOff)
+    }
+
+    // 3.3: no further reads
+    func testAutoOffReadOnlyOnConnect() async throws {
+        let (session, fake) = makeSession()
+        session.start()
+        try await waitUntil { session.autoOff == 5 }
+        session.refreshBattery()
+        _ = await session.print(.blank240)
+        XCTAssertEqual(fake.received.filter { $0 == .autoOff }.count, 1)
     }
 
     func testApplyLogsLines() {

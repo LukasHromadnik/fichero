@@ -10,6 +10,7 @@ struct SettingsView: View {
     @Query private var tallies: [RollTally]
     @State private var showNewRoll = false
     @State private var draft = ""
+    @State private var showAutoOffError = false
 
     private var connected: Bool {
         if case .ready = session.state { return true }
@@ -78,6 +79,17 @@ struct SettingsView: View {
                                     .foregroundStyle(b.badge?.color ?? .primary)
                             }
                         }
+                        if connected {
+                            autoOffRow
+                        }
+                        if let serial = settings.printerSerial {
+                            LabeledContent("ID zařízení") {
+                                Text(serial)
+                                    .font(.body.monospaced())
+                                    .foregroundStyle(.secondary)
+                                    .textSelection(.enabled)
+                            }
+                        }
                         if let key = session.counterKey {
                             let status = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key)
                             if let status {
@@ -127,6 +139,9 @@ struct SettingsView: View {
             } message: {
                 Text("Kolik štítků je v nové roli?")
             }
+            .alert("Automatické vypnutí se nepodařilo nastavit", isPresented: $showAutoOffError) {
+                Button("OK") {}
+            }
             .onChange(of: draft) { _, new in
                 let clean = RollInput.sanitize(new)
                 if clean != new { draft = clean }
@@ -140,6 +155,38 @@ struct SettingsView: View {
             }
         }
         .onAppear { session.refreshBattery() }
+    }
+
+    private var autoOffRow: some View {
+        let disabled = session.autoOff == nil || session.savingAutoOff || session.busy
+        return LabeledContent("Automatické vypnutí") {
+            Menu {
+                Picker("Automatické vypnutí", selection: Binding(
+                    get: { session.autoOff ?? -1 },
+                    set: { minutes in
+                        guard minutes != session.autoOff else { return }
+                        Task { if !(await session.setAutoOff(minutes)) { showAutoOffError = true } }
+                    }
+                )) {
+                    ForEach(AutoOffText.options(current: session.autoOff), id: \.self) { minutes in
+                        Text(AutoOffText.label(minutes)).tag(minutes)
+                    }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                HStack(spacing: 6) {
+                    if session.savingAutoOff { ProgressView().controlSize(.mini) }
+                    Text(AutoOffText.label(session.autoOff))
+                        .foregroundStyle(disabled ? .tertiary : .secondary)
+                    if !disabled {
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .disabled(disabled)
+        }
     }
 
     private func color(_ level: CounterLevel) -> Color {

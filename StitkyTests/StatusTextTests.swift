@@ -61,4 +61,18 @@ final class StatusTextTests: XCTestCase {
         XCTAssertEqual(StatusText.displayName("FICHERO_5836_BLE"), "FICHERO_5836")
         XCTAssertEqual(StatusText.displayName("D11s_1234"), "D11s_1234")
     }
+
+    func testAutoOffLabel() {
+        XCTAssertEqual(AutoOffText.label(nil), "–")
+        XCTAssertEqual(AutoOffText.label(0), "Nikdy")
+        XCTAssertEqual(AutoOffText.label(5), "5 min")
+        XCTAssertEqual(AutoOffText.label(120), "120 min")
+    }
+
+    func testOptionsInsertSorted() {
+        XCTAssertEqual(AutoOffText.options(current: nil), [0, 5, 10, 20, 30, 60])
+        XCTAssertEqual(AutoOffText.options(current: 5), [0, 5, 10, 20, 30, 60])
+        XCTAssertEqual(AutoOffText.options(current: 15), [0, 5, 10, 15, 20, 30, 60])
+        XCTAssertEqual(AutoOffText.options(current: 120), [0, 5, 10, 20, 30, 60, 120])
+    }
 }

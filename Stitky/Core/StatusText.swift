@@ -59,3 +59,19 @@ enum StatusText {
         name.hasSuffix("_BLE") ? String(name.dropLast(4)) : name
     }
 }
+
+/// Czech texts and choices for the printer auto-off setting (minutes; 0 = never).
+enum AutoOffText {
+    static let presets = [0, 5, 10, 20, 30, 60]
+
+    /// `–` for unknown, `Nikdy` for 0, else `"N min"`.
+    static func label(_ minutes: Int?) -> String {
+        guard let minutes else { return "–" }
+        return minutes == 0 ? "Nikdy" : "\(minutes) min"
+    }
+
+    /// Presets plus the printer's current value (if unusual), sorted, without duplicates.
+    static func options(current: Int?) -> [Int] {
+        Set(presets + [current].compactMap { $0 }).sorted()
+    }
+}

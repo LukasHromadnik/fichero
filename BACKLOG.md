@@ -43,4 +43,4 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] Zápis přes BLE (`BLETransport.write`) nemá časový limit.
 - [ ] Náhled ve skutečné velikosti: modely s 326 ppi (iPhone SE 2/3, XR, 11) nejsou v tabulce a náhled je u nich asi o 41 % větší. Display Zoom se ignoruje.
 - [ ] Před TestFlight/App Store nasadit CloudKit schéma do produkce (CloudKit Console); nově i s typy záznamů `CD_LabelRoll` a `CD_RollTally` z počítadla štítků.
-- [ ] Kapsle „Tiskárna nenalezena“ se na iPhonu 18 Pro ořízne na „Tiskárna nenal…“.
+- [x] Kapsle „Tiskárna nenalezena“ se na iPhonu 18 Pro ořízne na „Tiskárna nenal…“. Hotovo 2026-11-26: „· zkusit znovu“ nahradila ikonka ↻ (`docs/superpowers/specs/2026-11-26-not-found-retry-icon-design.md`).

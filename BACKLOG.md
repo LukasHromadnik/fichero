@@ -17,6 +17,10 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [x] **Načítání baterie a baterie v Nastavení.** Hotovo 2026-11-25: načtení jen při událostech, protože každý dotaz vynuluje automatické vypnutí tiskárny (`docs/superpowers/specs/2026-11-25-battery-refresh-design.md`). Ověřeno na iPhonu: tiskárna se s otevřenou aplikací vypne po ~5 min.
 - [x] Drobnosti z review načítání baterie (Ovládací centrum, výpis při neúspěchu, souběžná načtení, `BatteryBadge.color`). Hotovo 2026-11-25.
 
+## Vývoj
+
+- [x] **Falešná tiskárna pro testy a simulátor.** Hotovo 2026-11-26: `PrinterLink` odděluje CoreBluetooth, `FakePrinter` simuluje stavy (papír, kryt, přehřátí, baterie, odpojení, neodpovídá). Spuštění `-fakePrinter on`, přepínání `stitky://fake?…` (`docs/superpowers/specs/2026-11-25-fake-printer-design.md`, návod v `docs/DEBUGGING.md`). Ověřeno na iPhonu se skutečnou tiskárnou.
+
 ## Funkce
 
 - [ ] Počet kopií
@@ -39,3 +43,4 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [ ] Zápis přes BLE (`BLETransport.write`) nemá časový limit.
 - [ ] Náhled ve skutečné velikosti: modely s 326 ppi (iPhone SE 2/3, XR, 11) nejsou v tabulce a náhled je u nich asi o 41 % větší. Display Zoom se ignoruje.
 - [ ] Před TestFlight/App Store nasadit CloudKit schéma do produkce (CloudKit Console); nově i s typy záznamů `CD_LabelRoll` a `CD_RollTally` z počítadla štítků.
+- [ ] Kapsle „Tiskárna nenalezena“ se na iPhonu 18 Pro ořízne na „Tiskárna nenal…“.

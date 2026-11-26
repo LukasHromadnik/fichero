@@ -35,7 +35,7 @@ Klíčová slova: **Za předpokladu** (výchozí stav), **Když** (akce), **Pak*
 - Za předpokladu, že aplikace tiskárnu nenašla
 - Pak kapsle ukazuje `● Tiskárna nenalezena ↻`
 - A tečka je oranžová (systémová `orange`), jako dnes
-- A text „Tiskárna nenalezena“ je tučný v primární barvě, jako dnes
+- A text „Tiskárna nenalezena“ je tučný v akcentové barvě, jako dnes (celá kapsle je tlačítko a přebírá jeho barvu)
 - A ikonka je SF Symbol `arrow.clockwise` v akcentové barvě aplikace, vpravo od textu
 - A text „· zkusit znovu“ se už nezobrazuje
 

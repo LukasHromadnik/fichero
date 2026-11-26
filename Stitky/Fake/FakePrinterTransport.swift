@@ -4,7 +4,7 @@ import Foundation
 /// What the fake printer recognised in the byte stream (for tests).
 enum FakeCommand: Equatable {
     case density(UInt8), status, paperGap, wakeup, enable, raster(rows: Int), formFeed, stop
-    case model, firmware, serial, battery, unknown(Data)
+    case model, firmware, serial, battery, autoOff, setAutoOff(Int), unknown(Data)
 }
 
 /// `PrinterTransport` that parses the real protocol and answers like a D11s, per `FakePrinterState`.
@@ -19,6 +19,9 @@ final class FakePrinterTransport: ConnectedTransport, @unchecked Sendable {
 
     /// Called on the first raster chunk when `dropOnPrint` is set; the flag lives in the owner's state, so the hook is where it gets cleared.
     var onDropDuringPrint: (@MainActor () -> Void)?
+
+    /// Called when a `10 FF 12` write is accepted (`reply == .normal`); the value lives in the owner's state.
+    var onSetAutoOff: (@MainActor (Int) -> Void)?
 
     var maxChunk: Int { 200 }
 
@@ -100,10 +103,14 @@ final class FakePrinterTransport: ConnectedTransport, @unchecked Sendable {
             ([0x10, 0xFF, 0x20, 0xF1], .firmware),
             ([0x10, 0xFF, 0x20, 0xF2], .serial),
             ([0x10, 0xFF, 0x50, 0xF1], .battery),
+            ([0x10, 0xFF, 0x13], .autoOff),
             ([0x1D, 0x0C], .formFeed),
         ]
         for (prefix, command) in table where bytes.starts(with: prefix) { return (command, prefix.count) }
         if bytes.count >= 5, bytes.starts(with: [0x10, 0xFF, 0x10, 0x00]) { return (.density(bytes[4]), 5) }
+        if bytes.count >= 5, bytes.starts(with: [0x10, 0xFF, 0x12]) {
+            return (.setAutoOff(Int(bytes[3]) << 8 | Int(bytes[4])), 5)
+        }
         return (.unknown(Data(bytes)), bytes.count)
     }
 
@@ -117,6 +124,10 @@ final class FakePrinterTransport: ConnectedTransport, @unchecked Sendable {
         case .density, .paperGap: buffer.append(ok)
         case .status: buffer.append(current.statusByte)
         case .battery: buffer.append(contentsOf: [0x00, UInt8(current.battery)])
+        case .autoOff: buffer.append(contentsOf: [UInt8(current.autoOff >> 8), UInt8(current.autoOff & 0xFF)])
+        case .setAutoOff(let minutes):
+            buffer.append(ok)
+            if current.reply == .normal { onSetAutoOff?(minutes) }
         case .model: buffer.append(Data(current.model.utf8))
         case .firmware: buffer.append(Data(current.firmware.utf8))
         case .serial: buffer.append(Data(current.serial.utf8))

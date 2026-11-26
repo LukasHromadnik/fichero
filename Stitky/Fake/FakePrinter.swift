@@ -151,6 +151,10 @@ final class FakePrinter: PrinterLink {
             self.log("fake disconnected")
             self.delegate?.linkDisconnected(Self.id)
         }
+        t.onSetAutoOff = { [weak self, weak t] m in
+            guard let self, let t, self.transport === t else { return }
+            self.state.autoOff = m
+        }
         transport = t
         connected = true
         readyCount += 1

@@ -10,6 +10,7 @@ struct FakePrinterState: Equatable {
     var link = Link.on
     var cover = false, noPaper = false, overheat = false, charging = false
     var battery = 80
+    var autoOff = 5
     var reply = Reply.normal
     var dropOnPrint = false
     var connectDelay: Duration = .milliseconds(500)
@@ -64,6 +65,9 @@ struct FakePrinterState: Equatable {
         case "battery":
             guard let v = Int(value), (0...100).contains(v) else { return false }
             battery = v
+        case "autoOff":
+            guard let v = Int(value), (0...65535).contains(v) else { return false }
+            autoOff = v
         case "drop":
             guard value == "print" else { return false }
             dropOnPrint = true

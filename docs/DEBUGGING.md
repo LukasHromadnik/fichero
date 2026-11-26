@@ -56,6 +56,7 @@ Když je aplikace v popředí, iOS se před otevřením URL zeptá „Otevřít 
 | `overheat` | `0`, `1` | přehřátí (bit `0x10`) |
 | `charging` | `0`, `1` | nabíjí se (bit `0x20`) |
 | `battery` | `0`–`100` | odpověď na `10 FF 50 F1` |
+| `autoOff` | minuty `0`–`65535` | odpověď na `10 FF 13`, zápis `10 FF 12` ji změní (výchozí 5) |
 | `reply` | `normal`, `none`, `reject` | `none` na nic neodpoví (vyprší čas), `reject` místo `OK` pošle `ERR` |
 | `drop` | `print` | při příštím tisku se odpojí uprostřed rastru (jen jednou) |
 | `connectDelay` | sekundy, např. `0.5` | za jak dlouho se po zapnutí najde |

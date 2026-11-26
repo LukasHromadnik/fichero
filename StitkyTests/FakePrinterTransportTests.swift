@@ -110,5 +110,29 @@ final class FakePrinterTransportTests: XCTestCase {
         XCTAssertTrue(lines.contains("fake rx 10 FF 40"))
         XCTAssertTrue(lines.contains("fake rx 1D 76 30 00 … (raster 240 rows)"))
     }
+
+    func testAutoOffRead() async throws {
+        let (t, r) = make { $0.autoOff = 15 }
+        let v = try await r.readAutoOff()
+        XCTAssertEqual(v, 15)
+        XCTAssertEqual(t.received, [.autoOff])
+    }
+
+    func testAutoOffWriteCallsHook() async throws {
+        let (t, r) = make()
+        var stored: Int?
+        t.onSetAutoOff = { stored = $0 }
+        try await r.writeAutoOff(300)
+        XCTAssertEqual(t.received, [.setAutoOff(300)])
+        XCTAssertEqual(stored, 300)
+    }
+
+    func testAutoOffWriteRejectedKeepsValue() async {
+        let (t, r) = make { $0.reply = .reject }
+        var stored: Int?
+        t.onSetAutoOff = { stored = $0 }
+        await XCTAssertThrowsErrorAsync(try await r.writeAutoOff(10), .rejected)
+        XCTAssertNil(stored)
+    }
 }
 #endif

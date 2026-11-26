@@ -65,5 +65,15 @@ final class FakePrinterStateTests: XCTestCase {
         XCTAssertEqual(s.apply(query: "cover=1"), ["fake cover=1"])
         XCTAssertEqual(s.apply(query: "reset=1"), ["fake reset=1"])
     }
+
+    func testAutoOff() {
+        var s = FakePrinterState()
+        XCTAssertEqual(s.autoOff, 5)
+        XCTAssertEqual(s.apply(query: "autoOff=15"), ["fake autoOff=15"])
+        XCTAssertEqual(s.autoOff, 15)
+        XCTAssertEqual(s.apply(query: "autoOff=-1&autoOff=x&autoOff=70000"),
+                       ["fake ignored autoOff=-1", "fake ignored autoOff=x", "fake ignored autoOff=70000"])
+        XCTAssertEqual(s.autoOff, 15)
+    }
 }
 #endif

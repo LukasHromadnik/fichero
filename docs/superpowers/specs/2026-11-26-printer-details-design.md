@@ -88,7 +88,7 @@ Klíčová slova: **Za předpokladu** (výchozí stav), **Když** (akce), **Pak*
 - Důvod: každý dotaz vynuluje odpočet automatického vypnutí (`docs/DEBUGGING.md`)
 
 **3.4 Nenačtená hodnota**
-- Za předpokladu, že je tiskárna připojená, ale čas vypnutí se nepodařilo přečíst (tiskárna neodpověděla ani po opakování)
+- Za předpokladu, že je tiskárna připojená, ale čas vypnutí se nepodařilo přečíst (tiskárna neodpověděla ani po opakování, nebo vrátila nesmyslnou hodnotu nad 1440 min = 24 h)
 - Pak řádek „Automatické vypnutí“ ukazuje `–`, šedě, a nejde na něj ťuknout
 - A nezobrazí se žádná chyba
 

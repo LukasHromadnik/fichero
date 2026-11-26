@@ -210,12 +210,13 @@ final class PrinterSession: ObservableObject {
                 settings.printerSerial = trimmed
             }
         }
+        await refreshStatus()
+        // Last: a printer that doesn't answer 10 FF 13 must not delay battery/status.
         if let r = try? runner(),
            let v = try? await retrying(times: 3, delay: retryDelay, { try await self.serial { try await r.readAutoOff() } }) {
             autoOff = v
             log("autoOff \(v)")
         }
-        await refreshStatus()
     }
 
     /// Re-reads battery and status on a user event (return to app, opening Settings).

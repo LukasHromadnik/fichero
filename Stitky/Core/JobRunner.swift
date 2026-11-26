@@ -62,7 +62,9 @@ struct JobRunner {
     func readAutoOff() async throws -> Int {
         let reply = try await request(Command.getAutoOff(), timeout: .seconds(2))
         guard reply.count >= 2 else { throw PrintError.rejected }
-        return Int(reply[reply.endIndex - 2]) << 8 | Int(reply[reply.endIndex - 1])
+        let minutes = Int(reply[reply.endIndex - 2]) << 8 | Int(reply[reply.endIndex - 1])
+        guard minutes <= 1440 else { throw PrintError.rejected }  // implausible (e.g. an "OK" reply)
+        return minutes
     }
 
     func writeAutoOff(_ minutes: Int) async throws {

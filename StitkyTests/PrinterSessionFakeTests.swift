@@ -376,6 +376,7 @@ final class PrinterSessionFakeTests: XCTestCase {
         try await waitUntil { session.autoOff == 5 }
         session.refreshBattery()
         _ = await session.print(.blank240)
+        try await Task.sleep(for: .milliseconds(200))  // let the refresh's status query land
         XCTAssertEqual(fake.received.filter { $0 == .autoOff }.count, 1)
     }
 

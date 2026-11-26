@@ -159,6 +159,11 @@ final class JobRunnerTests: XCTestCase {
         await XCTAssertThrowsErrorAsync(_ = try await r.readAutoOff(), .rejected)
     }
 
+    func testReadAutoOffImplausibleRejected() async {
+        let r = JobRunner(transport: FakeTransport(replies: ["OK"], maxChunk: 237), chunkGap: .zero)
+        await XCTAssertThrowsErrorAsync(_ = try await r.readAutoOff(), .rejected)
+    }
+
     func testWriteAutoOff() async throws {
         let t = FakeTransport(replies: ["OK"], maxChunk: 237)
         try await JobRunner(transport: t, chunkGap: .zero).writeAutoOff(10)

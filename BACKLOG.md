@@ -17,7 +17,11 @@ Cíl: úplně se zbavit oficiální aplikace.
 - [x] **Načítání baterie a baterie v Nastavení.** Hotovo 2026-11-25: načtení jen při událostech, protože každý dotaz vynuluje automatické vypnutí tiskárny (`docs/superpowers/specs/2026-11-25-battery-refresh-design.md`). Ověřeno na iPhonu: tiskárna se s otevřenou aplikací vypne po ~5 min.
 - [x] Drobnosti z review načítání baterie (Ovládací centrum, výpis při neúspěchu, souběžná načtení, `BatteryBadge.color`). Hotovo 2026-11-25.
 
-- [ ] **Podrobnosti tiskárny v Nastavení.** Implementováno 2026-11-26: ID zařízení a čtení/nastavení automatického vypnutí (`docs/superpowers/specs/2026-11-26-printer-details-design.md`). MAC adresu iOS nedá. Zbývá ověřit zápis `10 FF 12` na skutečné tiskárně.
+- [ ] **Podrobnosti tiskárny v Nastavení.** Implementováno 2026-11-26: ID zařízení a čtení/nastavení automatického vypnutí (`docs/superpowers/specs/2026-11-26-printer-details-design.md`). MAC adresu iOS nedá. Zbývá ověřit zápis `10 FF 12` na skutečné tiskárně:
+  1. Nahrát build na iPhone, připojit tiskárnu, v Nastavení vybrat 10 min (v konzoli `autoOff set 10`).
+  2. Tiskárnu vypnout a zapnout.
+  3. Po připojení musí řádek ukázat `10 min` (v konzoli `autoOff 10`).
+  4. Vrátit 5 min. Až projde, zaškrtnout.
 
 ## Vývoj
 

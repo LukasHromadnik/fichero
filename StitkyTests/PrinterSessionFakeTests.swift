@@ -332,6 +332,18 @@ final class PrinterSessionFakeTests: XCTestCase {
         XCTAssertFalse(ok)
         XCTAssertEqual(session.autoOff, 5)
         XCTAssertFalse(session.savingAutoOff)
+        XCTAssertNil(session.lastError)
+    }
+
+    // Write must not overlap the connect-time read (or follow a failed one).
+    func testSetAutoOffBeforeReadIsRefused() async throws {
+        let (session, fake) = makeSession(query: "reply=none")
+        session.start()
+        try await waitUntil { session.state == self.ready }
+        let ok = await session.setAutoOff(10)
+        XCTAssertFalse(ok)
+        XCTAssertNil(session.autoOff)
+        XCTAssertFalse(fake.received.contains(.setAutoOff(10)))
     }
 
     // Review Focus 1

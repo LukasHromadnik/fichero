@@ -251,7 +251,7 @@ final class PrinterSession: ObservableObject {
     /// Writes the printer's auto-off time. Shows the new value right away and reverts it on failure.
     /// Returns true when the printer confirmed. Failures are not put in `lastError`; the UI alerts.
     func setAutoOff(_ minutes: Int) async -> Bool {
-        guard case .ready = state, !busy, !savingAutoOff else { return false }
+        guard case .ready = state, !busy, !savingAutoOff, autoOff != nil else { return false }
         let old = autoOff
         autoOff = minutes
         savingAutoOff = true

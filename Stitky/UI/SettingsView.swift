@@ -185,6 +185,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .tint(.secondary)
             .disabled(disabled)
         }
     }

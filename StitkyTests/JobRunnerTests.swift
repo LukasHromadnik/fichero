@@ -142,6 +142,34 @@ final class JobRunnerTests: XCTestCase {
         XCTAssertEqual(info.firmware, "2.4.9")
     }
 
+    func testReadAutoOff() async throws {
+        let r = JobRunner(transport: FakeTransport(replies: ["\u{0}\u{5}"], maxChunk: 237), chunkGap: .zero)
+        let v = try await r.readAutoOff()
+        XCTAssertEqual(v, 5)
+    }
+
+    func testReadAutoOffTwoBytes() async throws {
+        let r = JobRunner(transport: FakeTransport(replies: ["\u{1}\u{0}"], maxChunk: 237), chunkGap: .zero)
+        let v = try await r.readAutoOff()
+        XCTAssertEqual(v, 256)
+    }
+
+    func testReadAutoOffShortReplyRejected() async {
+        let r = JobRunner(transport: FakeTransport(replies: ["\u{5}"], maxChunk: 237), chunkGap: .zero)
+        await XCTAssertThrowsErrorAsync(_ = try await r.readAutoOff(), .rejected)
+    }
+
+    func testWriteAutoOff() async throws {
+        let t = FakeTransport(replies: ["OK"], maxChunk: 237)
+        try await JobRunner(transport: t, chunkGap: .zero).writeAutoOff(10)
+        XCTAssertEqual(t.writes, [Command.setAutoOff(minutes: 10)])
+    }
+
+    func testWriteAutoOffRejected() async {
+        let r = JobRunner(transport: FakeTransport(replies: ["ERR"], maxChunk: 237), chunkGap: .zero)
+        await XCTAssertThrowsErrorAsync(try await r.writeAutoOff(10), .rejected)
+    }
+
     func testErrorMessages() {
         XCTAssertEqual(PrintError.notReady("Došel papír").message, "Došel papír")
         XCTAssertEqual(PrintError.timeout.message, "Tisk nedokončen (vypršel čas)")

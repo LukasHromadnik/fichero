@@ -44,4 +44,11 @@ final class CommandsTests: XCTestCase {
         XCTAssertFalse(isOK(Data([0x00])))
         XCTAssertFalse(isOK(Data()))
     }
+
+    func testAutoOffBytes() {
+        XCTAssertEqual(Command.getAutoOff(), Data([0x10, 0xFF, 0x13]))
+        XCTAssertEqual(Command.setAutoOff(minutes: 0), Data([0x10, 0xFF, 0x12, 0x00, 0x00]))
+        XCTAssertEqual(Command.setAutoOff(minutes: 10), Data([0x10, 0xFF, 0x12, 0x00, 0x0A]))
+        XCTAssertEqual(Command.setAutoOff(minutes: 300), Data([0x10, 0xFF, 0x12, 0x01, 0x2C]))
+    }
 }

@@ -58,6 +58,18 @@ struct JobRunner {
         return (text(reply), reply.map { String(format: "%02X", $0) }.joined(separator: " "))
     }
 
+    /// Auto power-off time in minutes (last two bytes of the reply, big-endian).
+    func readAutoOff() async throws -> Int {
+        let reply = try await request(Command.getAutoOff(), timeout: .seconds(2))
+        guard reply.count >= 2 else { throw PrintError.rejected }
+        return Int(reply[reply.endIndex - 2]) << 8 | Int(reply[reply.endIndex - 1])
+    }
+
+    func writeAutoOff(_ minutes: Int) async throws {
+        let reply = try await request(Command.setAutoOff(minutes: minutes), timeout: .seconds(2))
+        guard isOK(reply) else { throw PrintError.rejected }
+    }
+
     private func request(_ data: Data, timeout: Duration) async throws -> Data {
         await transport.clearReplies()
         try await transport.write(data)

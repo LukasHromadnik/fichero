@@ -25,6 +25,11 @@ enum Command {
     /// Serial number as ASCII (official SDK `BaseNormalDevice.printerSNLuck`).
     static func getSerial() -> Data { Data([0x10, 0xFF, 0x20, 0xF2]) }
     static func getBattery() -> Data { Data([0x10, 0xFF, 0x50, 0xF1]) }
+    static func getAutoOff() -> Data { Data([0x10, 0xFF, 0x13]) }
+    /// Auto power-off time in minutes, big-endian (0 = never).
+    static func setAutoOff(minutes: Int) -> Data {
+        Data([0x10, 0xFF, 0x12, UInt8(minutes / 256), UInt8(minutes % 256)])
+    }
 }
 
 /// Status byte returned by `10 FF 40`.

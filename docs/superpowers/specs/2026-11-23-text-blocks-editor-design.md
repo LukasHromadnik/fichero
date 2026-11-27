@@ -117,7 +117,7 @@ struct TextBlock: Codable, Equatable, Identifiable {
 - Rámeček vybraného bloku se kreslí přes `LabelPreview` jako overlay (není v bitmapě).
 - Během tisku je editor zamčený jako dnes. Hlášky pod editorem zůstávají (text „Enter = nový řádek na stejném štítku“ → „Enter = nový text pod tímto“).
 - Přepínač **Automaticky** (iOS switch) je nahoře v kartě s bloky, pod ním řádky bloků, dole „+ Přidat text“ a „Smazat vše“.
-- **Při otevřené klávesnici** se ovládání vybraného bloku schová (zůstanou jen řádky s textem); ukáže se po zavření klávesnice. TISK zůstává nad klávesnicí. *(Volba Clauda, schváleno v mockupu.)*
+- **Při otevřené klávesnici** zůstává ovládání vybraného bloku vidět (změněno 2026-11-27, `2026-11-27-controls-while-typing-design.md`). TISK zůstává nad klávesnicí.
 - Vzhled a rozmístění podle schváleného mockupu (stavy 23–28).
 
 ### Historie

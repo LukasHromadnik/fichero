@@ -72,13 +72,14 @@ struct MainView: View {
         }
     }
 
-    /// Scrolls the selected block row with its controls into view while the keyboard is open.
-    /// Deferred: a block inserted in this update isn't laid out yet.
+    /// Scrolls the selected block row with its controls into view while the keyboard is open,
+    /// only as far as needed (`anchor: nil`; spec 1.4). Deferred: a block inserted in this
+    /// update isn't laid out yet.
     private func revealSelected(_ proxy: ScrollViewProxy) {
         guard editing else { return }
         DispatchQueue.main.async {
             guard editing, doc.blocks.indices.contains(selection) else { return }
-            withAnimation { proxy.scrollTo(doc.blocks[selection].id, anchor: .bottom) }
+            withAnimation { proxy.scrollTo(doc.blocks[selection].id, anchor: nil) }
         }
     }
 

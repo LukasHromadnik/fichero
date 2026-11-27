@@ -76,7 +76,7 @@ struct BlockEditorCard: View {
             }
         }
         .background(selected ? Color.accentColor.opacity(0.04) : Color.clear)
-        .id(block.id)
+        .id(block.id)  // scroll target for MainView.revealSelected (row incl. controls)
     }
 
     private func controls(_ block: TextBlock, cap: Double?) -> some View {

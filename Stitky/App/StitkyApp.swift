@@ -31,10 +31,10 @@ struct StitkyApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            MainView(settings: settings, session: session)
+            RootView(settings: settings, session: session)
                 .onOpenURL { FakeLaunch.handle($0, printer: fake) }
             #else
-            MainView(settings: settings, session: session)
+            RootView(settings: settings, session: session)
             #endif
         }
         .modelContainer(history)

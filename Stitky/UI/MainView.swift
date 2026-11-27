@@ -5,6 +5,8 @@ import SwiftUI
 struct MainView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
+    /// A label picked in the History tab, waiting to be loaded into the editor.
+    @Binding var picked: LabelDoc?
 
     @AppStorage("labelDoc") private var docJSON = ""
     /// Pre-blocks plain text; read once to migrate into `docJSON`, then cleared.
@@ -13,8 +15,6 @@ struct MainView: View {
     @State private var loaded = false
     @State private var selection = 0
     @State private var editing = false
-    @State private var showSettings = false
-    @State private var showHistory = false
     @Environment(\.modelContext) private var modelContext
     @State private var printedFlash = false
     @State private var printedCount = 0
@@ -31,7 +31,7 @@ struct MainView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    header
+                    header(r)
                     infoCard
                     previewCard(r)
                     editor
@@ -49,18 +49,16 @@ struct MainView: View {
         }
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) { bottomBar(r) }
-        .sheet(isPresented: $showSettings) {
-            SettingsView(settings: settings, session: session)
-        }
-        .sheet(isPresented: $showHistory) {
-            HistoryView(calibration: settings.calibration) { label in
-                setDoc(label.doc)
-                selection = 0
-                editing = false
-                showHistory = false
-            }
-        }
         .sensoryFeedback(.success, trigger: printedCount)
+        .onChange(of: picked) {
+            guard let new = picked else { return }
+            setDoc(new)
+            selection = 0
+            editing = false
+            picked = nil
+        }
+        // Leaving the tab closes the keyboard; it shouldn't pop up again on return.
+        .onDisappear { editing = false }
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -98,28 +96,11 @@ struct MainView: View {
 
     // MARK: Header
 
-    private var header: some View {
+    private func header(_ r: RenderResult) -> some View {
         HStack {
             StatusPill(session: session)
             Spacer()
-            Button { editing = false; showHistory = true } label: {
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .background(Color(.secondarySystemGroupedBackground), in: Circle())
-            }
-            .tint(.primary)
-            .disabled(session.busy)
-            .accessibilityLabel("Historie")
-            Button { showSettings = true } label: {
-                Image(systemName: "gearshape")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .background(Color(.secondarySystemGroupedBackground), in: Circle())
-            }
-            .tint(.primary)
-            .disabled(session.busy)
-            .accessibilityLabel("Nastavení")
+            printButton(r)
         }
     }
 
@@ -202,9 +183,11 @@ struct MainView: View {
 
     // MARK: Bottom
 
-    private func bottomBar(_ r: RenderResult) -> some View {
+    @ViewBuilder private func bottomBar(_ r: RenderResult) -> some View {
+        let error = session.busy ? nil : session.lastError
+        if error != nil || settings.simulatePrint {
         VStack(spacing: 10) {
-            if let e = session.lastError, !session.busy {
+            if let e = error {
                 ErrorBanner(message: e)
             }
             if settings.simulatePrint {
@@ -216,12 +199,12 @@ struct MainView: View {
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Color.orange.opacity(0.15), in: Capsule())
             }
-            printButton(r)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(Color(.systemGroupedBackground))
+        }
     }
 
     @ViewBuilder private func printButton(_ r: RenderResult) -> some View {
@@ -246,21 +229,23 @@ struct MainView: View {
                 }
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 7) {
                 if session.busy {
-                    ProgressView().tint(.white)
+                    ProgressView().controlSize(.small).tint(.white)
                     Text("Tisknu…")
                 } else if printedFlash {
                     Image(systemName: "checkmark")
                     Text("Vytištěno")
                 } else {
-                    Text("TISK").kerning(1)
+                    Image(systemName: "printer")
+                    Text("Tisk")
                 }
             }
             .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.leading, 14).padding(.trailing, 18)
+            .frame(minHeight: 44)
             .foregroundStyle(enabled || session.busy || printedFlash ? Color.white : Color.secondary)
-            .background(buttonColor(enabled: enabled), in: RoundedRectangle(cornerRadius: 14))
+            .background(buttonColor(enabled: enabled), in: Capsule())
         }
         .disabled(!enabled)
     }

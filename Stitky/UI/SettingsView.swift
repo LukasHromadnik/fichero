@@ -4,7 +4,6 @@ import SwiftData
 struct SettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var rolls: [LabelRoll]
     @Query private var tallies: [RollTally]
@@ -148,11 +147,6 @@ struct SettingsView: View {
             }
             .navigationTitle("Nastavení")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Hotovo") { dismiss() }.fontWeight(.semibold)
-                }
-            }
         }
         .onAppear { session.refreshBattery() }
     }

@@ -9,7 +9,6 @@ struct HistoryView: View {
 
     @Query(sort: \HistoryLabel.lastPrinted, order: .reverse) private var labels: [HistoryLabel]
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.displayScale) private var displayScale
     @State private var confirmDeleteAll = false
 
@@ -36,9 +35,6 @@ struct HistoryView: View {
                     Button("Smazat vše") { confirmDeleteAll = true }
                         .tint(.red)
                         .disabled(shown.isEmpty)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Hotovo") { dismiss() }.fontWeight(.semibold)
                 }
             }
             .alert("Smazat celou historii?", isPresented: $confirmDeleteAll) {

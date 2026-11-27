@@ -4,3 +4,7 @@ DerivedData/
 xcuserdata/
 Stitky.xcodeproj/
 .build-sim/
+
+# Android packages (APK rozbory)
+*.apk
+*.xapk

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Text blocks of the label: "Automaticky" switch, one row per block, controls of the selected
-/// block (hidden while typing), "Přidat text" and "Smazat vše". Every edit goes through `LabelDoc` ops.
+/// block (also while typing), "Přidat text" and "Smazat vše". Every edit goes through `LabelDoc` ops.
 struct BlockEditorCard: View {
     @Binding var doc: LabelDoc
     @Binding var selection: Int
@@ -71,11 +71,11 @@ struct BlockEditorCard: View {
             // Behind the field, so taps on the field itself stay with UIKit (caret, selection)
             // and select the block through onFocus.
             .background(Color.clear.contentShape(Rectangle()).onTapGesture { selection = i })
-            if selected && !editing && isEnabled {
+            if selected && isEnabled {
                 controls(block, cap: cap)
             }
         }
-        .background(selected && !editing ? Color.accentColor.opacity(0.04) : Color.clear)
+        .background(selected ? Color.accentColor.opacity(0.04) : Color.clear)
     }
 
     private func controls(_ block: TextBlock, cap: Double?) -> some View {

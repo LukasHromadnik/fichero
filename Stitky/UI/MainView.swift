@@ -167,8 +167,6 @@ struct MainView: View {
                 .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
         } else if session.busy {
             footnote("Během tisku nejde text ani nastavení měnit")
-        } else if editing {
-            footnote(EditorText.keyboardOpen)
         } else if printedFlash {
             footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
         } else if case .notFound = session.state {

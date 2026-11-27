@@ -27,8 +27,4 @@ final class EditorTextTests: XCTestCase {
         d.auto = false
         XCTAssertEqual(EditorText.overflow(d), "Text přesahuje štítek – zmenši ho nebo posuň")
     }
-
-    func testKeyboardNote() {
-        XCTAssertEqual(EditorText.keyboardOpen, "Při psaní je ovládání schované – ukáže se po Hotovo")
-    }
 }

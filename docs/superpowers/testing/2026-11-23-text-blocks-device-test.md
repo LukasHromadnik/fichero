@@ -28,7 +28,7 @@ Větev: `feature/text-blocks` · Spec: `docs/superpowers/specs/2026-11-23-text-b
 | 12 | Rozdělej ruční úpravu, zavři aplikaci (vyswipovat) a otevři ji znovu. | Štítek je přesně jako před zavřením. | |
 | 13 | Spusť tisk (simulace). | Během tisku je editor zašedlý a nejde měnit. Rámeček výběru zmizí. | |
 | 14 | iCloud: vytiskni na iPhonu štítek s ručním rozvržením, otevři historii na iPadu. | Štítek se objeví a otevře se se stejným rozvržením. | |
-| 15 | Při otevřené klávesnici ve druhém bloku ťukni na +, buňku mřížky a šipku, pak křížek u bloku. | Ovládání je vidět nad TISK, klávesnice se nezavře a kurzor zůstane na místě. Po křížku skočí kurzor na konec bloku nad ním (`2026-11-27-controls-while-typing-design.md`). | |
+| 15 | Při otevřené klávesnici ve druhém bloku ťukni na +, buňku mřížky a šipku, pak koš u bloku. | Ovládání je vidět nad TISK, klávesnice se nezavře a kurzor zůstane na místě. Po koši skočí kurzor na konec bloku nad ním (`2026-11-27-controls-while-typing-design.md`). | |
 
 ## Poznatek z prvního testu (2026-11-23)
 

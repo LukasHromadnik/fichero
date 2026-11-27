@@ -31,7 +31,7 @@ struct BlockTextField: UIViewRepresentable {
         let toolbar = UIToolbar()
         toolbar.items = [
             UIBarButtonItem(systemItem: .flexibleSpace),
-            UIBarButtonItem(title: "Hotovo", style: .done, target: context.coordinator,
+            UIBarButtonItem(title: "Hotovo", style: .plain, target: context.coordinator,
                             action: #selector(Coordinator.done)),
         ]
         toolbar.sizeToFit()

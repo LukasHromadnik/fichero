@@ -25,7 +25,7 @@ V editoru textových bloků se dnes při otevřené klávesnici schová ovládá
 
 **1.1 Ovládání zůstává vidět**
 - Za předpokladu, že píšu do bloku (klávesnice je otevřená, kurzor je v bloku)
-- Pak pod jeho řádkem vidím stejné ovládání jako bez klávesnice: Velikost − / + , křížek „Smazat tento text“, mřížku polohy 3 × 3 a šipky
+- Pak pod jeho řádkem vidím stejné ovládání jako bez klávesnice: Velikost − / + , koš „Smazat tento text“, mřížku polohy 3 × 3 a šipky
 - A řádek má stejné zvýraznění jako vybraný blok bez klávesnice
 
 **1.2 Úprava nezavře klávesnici**
@@ -36,7 +36,7 @@ V editoru textových bloků se dnes při otevřené klávesnici schová ovládá
 
 **1.3 Smazání bloku při psaní**
 - Za předpokladu, že píšu do bloku a štítek má víc bloků
-- Když ťuknu na křížek „Smazat tento text“
+- Když ťuknu na koš „Smazat tento text“
 - Pak se blok smaže a kurzor skočí na konec bloku nad ním (u prvního bloku na nový první blok), klávesnice zůstane otevřená
 - A jeho ovládání se ukáže pod ním
 

@@ -93,7 +93,7 @@ struct BlockEditorCard: View {
                 .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 9))
                 Spacer(minLength: 0)
                 Button { remove(block.id) } label: {
-                    Image(systemName: "xmark")
+                    Image(systemName: "trash")
                         .font(.system(size: 13, weight: .bold))
                         .frame(width: 34, height: 34)
                         .background(Color.red.opacity(0.12), in: Circle())

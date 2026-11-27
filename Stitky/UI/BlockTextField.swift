@@ -35,7 +35,15 @@ struct BlockTextField: UIViewRepresentable {
                             action: #selector(Coordinator.done)),
         ]
         toolbar.sizeToFit()
-        field.inputAccessoryView = toolbar
+        // Transparent gap below the toolbar so "Hotovo" doesn't sit on the keyboard's top edge.
+        let gap: CGFloat = 8
+        let accessory = UIView(frame: CGRect(x: 0, y: 0, width: toolbar.bounds.width,
+                                             height: toolbar.bounds.height + gap))
+        accessory.autoresizingMask = .flexibleWidth
+        toolbar.frame.origin = .zero
+        toolbar.autoresizingMask = .flexibleWidth
+        accessory.addSubview(toolbar)
+        field.inputAccessoryView = accessory
         return field
     }
 

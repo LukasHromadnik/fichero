@@ -1,4 +1,5 @@
 import SwiftData
+import UIKit
 import SwiftUI
 
 struct MainView: View {
@@ -27,18 +28,25 @@ struct MainView: View {
 
     var body: some View {
         let r = result
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                infoCard
-                previewCard(r)
-                editor
-                note(r)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    infoCard
+                    previewCard(r)
+                    editor
+                    note(r)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .scrollDismissesKeyboard(.interactively)
+            // Typing keeps the block controls open; keep them above the print button (spec 1.4).
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                revealSelected(proxy)
+            }
+            .onChange(of: selection) { revealSelected(proxy) }
         }
-        .scrollDismissesKeyboard(.interactively)
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) { bottomBar(r) }
         .sheet(isPresented: $showSettings) {
@@ -63,6 +71,16 @@ struct MainView: View {
         .onChange(of: doc) {
             selection = doc.clampedSelection(selection)
             save()
+        }
+    }
+
+    /// Scrolls the selected block row with its controls into view while the keyboard is open.
+    /// Deferred: a block inserted in this update isn't laid out yet.
+    private func revealSelected(_ proxy: ScrollViewProxy) {
+        guard editing else { return }
+        DispatchQueue.main.async {
+            guard editing, doc.blocks.indices.contains(selection) else { return }
+            withAnimation { proxy.scrollTo(doc.blocks[selection].id, anchor: .bottom) }
         }
     }
 

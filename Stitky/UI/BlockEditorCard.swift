@@ -76,6 +76,7 @@ struct BlockEditorCard: View {
             }
         }
         .background(selected ? Color.accentColor.opacity(0.04) : Color.clear)
+        .id(block.id)
     }
 
     private func controls(_ block: TextBlock, cap: Double?) -> some View {

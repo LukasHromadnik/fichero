@@ -4,7 +4,7 @@ title: Fronta štítků k tisku
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-21T16:22:03Z'
+updated_date: '2026-12-21T16:22:24Z'
 labels:
   - funkce
 dependencies: []
@@ -14,13 +14,11 @@ ordinal: 26000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Štítky chci vytvářet, i když nejsem u tiskárny (třeba na cestě nebo na iPadu v jiné místnosti). Když pak přijdu k tiskárně, vytisknu všechny štítky z fronty jedním tlačítkem. Samotné připojení tiskárny tisk nespustí.
+Štítky chci vytvářet, i když nejsem u tiskárny (třeba na cestě nebo na iPadu v jiné místnosti). Když pak přijdu k tiskárně, vytisknu všechny štítky z fronty jedním tlačítkem. Samotné připojení tiskárny tisk nespustí. Fronta je společná pro iPhone a iPad přes CloudKit, stejně jako ostatní synchronizovaná data.
 
-Souvisí s TASK-12 (dávka různých štítků najednou) a s TASK-24 (CloudKit), pokud se fronta má synchronizovat mezi zařízeními.
+Souvisí s TASK-12 (dávka různých štítků najednou). Nový typ záznamu pro frontu se musí přidat do nasazení CloudKit schématu do produkce (TASK-24).
 
 Přehřátí: v původní aplikaci (Fichero 1.1.18, Flutter) nic o přehřívání není: žádná hláška v překladech a žádná pauza mezi štítky. Naše aplikace už čte bit přehřátí ze stavu tiskárny (0x10/0x40, viz Commands.swift) a tisk při něm odmítne. Při tisku celé fronty se tiskárna může přehřát uprostřed.
-
-Otevřená otázka na spec (gwt-spec): synchronizovat frontu mezi iPhonem a iPadem?
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -31,4 +29,6 @@ Otevřená otázka na spec (gwt-spec): synchronizovat frontu mezi iPhonem a iPad
 - [ ] #4 Tlačítko vytiskne všechny štítky z fronty a vytištěné z fronty zmizí
 - [ ] #5 Štítek ve frontě jde smazat
 - [ ] #6 Když se tiskárna během fronty přehřeje nebo dojde papír, tisk se zastaví, nevytištěné štítky zůstanou ve frontě a jde pokračovat
+- [ ] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
+- [ ] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
 <!-- AC:END -->

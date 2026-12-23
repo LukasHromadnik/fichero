@@ -5,12 +5,13 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T10:07:47Z'
+updated_date: '2026-12-23T10:12:54Z'
 labels:
   - funkce
 dependencies: []
 documentation:
   - docs/superpowers/specs/2026-12-23-label-queue-design.md
+  - docs/superpowers/plans/2026-12-23-label-queue.md
 ordinal: 26000
 ---
 
@@ -35,6 +36,12 @@ Přehřátí: v původní aplikaci (Fichero 1.1.18, Flutter) nic o přehříván
 - [ ] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
 - [ ] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Viz docs/superpowers/plans/2026-12-23-label-queue.md: 1. úložiště, 2. tisk fronty, 3. obrazovky, 4. ověření na simulátoru
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

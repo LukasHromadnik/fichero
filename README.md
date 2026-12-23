@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="Fichero Štítky app icon">
+  <img src="docs/images/icon.png" width="112" alt="Fichero Labels app icon">
 </p>
 
-<h1 align="center">Fichero Štítky</h1>
+<h1 align="center">Fichero Labels</h1>
 
 <p align="center">
   A native iOS app for the Fichero (AiYin D11s) Bluetooth label printer.<br>
@@ -19,14 +19,14 @@
   <img src="docs/images/print.png" width="24%" alt="Label editor with a live preview">
   <img src="docs/images/queue.png" width="24%" alt="Queue of labels waiting to be printed">
   <img src="docs/images/history.png" width="24%" alt="History of printed labels">
-  <img src="docs/images/settings.png" width="24%" alt="Print density, calibration and printer details">
+  <img src="docs/images/settings.png" width="24%" alt="Printer details and calibration">
 </p>
 
 ## Why
 
 I use the printer to make quick labels for sorting things. After an update, its official app got worse: the preview no longer matched the paper and print quality dropped. It was also cluttered with things I didn't need.
 
-So I wrote my own. Open the app, type, tap print. The interface is in Czech; *štítky* means "labels".
+So I wrote my own. Open the app, type, tap print. The app is available in English and Czech.
 
 ## Features
 

@@ -126,6 +126,24 @@ final class QueuePrinterTests: XCTestCase {
         XCTAssertEqual(try waiting(), [])
     }
 
+    // 3.5
+    func testNoPaperKeepsRestAndContinues() async throws {
+        try add("A"); try add("B")
+        let run = Task { await printAll() }
+        try await waitUntil { rasterCount == 1 }
+        fake.apply(query: "nopaper=1")
+        await run.value
+        XCTAssertNotNil(session.lastError)
+        XCTAssertEqual(rasterCount, 1)
+        XCTAssertEqual(try waiting(), ["B"])
+
+        fake.apply(query: "nopaper=0")
+        await printAll()
+        XCTAssertNil(session.lastError)
+        XCTAssertEqual(rasterCount, 2)
+        XCTAssertEqual(try waiting(), [])
+    }
+
     // 3.6
     func testDropKeepsErrorAndLabel() async throws {
         try add("A"); try add("B")

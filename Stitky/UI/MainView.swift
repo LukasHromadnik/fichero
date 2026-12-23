@@ -48,7 +48,10 @@ struct MainView: View {
             .onChange(of: selection) { revealSelected(proxy) }
         }
         .background(Color(.systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) { PrintNotices(settings: settings, session: session) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Like the tab bar, the status hides behind the keyboard; above it, it would push the print button off screen.
+            StatusBar(settings: settings, session: session, showsStatus: !editing)
+        }
         .sensoryFeedback(.success, trigger: printedCount)
         .onChange(of: picked) {
             guard let new = picked else { return }
@@ -99,7 +102,6 @@ struct MainView: View {
 
     private func header(_ r: RenderResult) -> some View {
         HStack {
-            StatusPill(session: session)
             Spacer()
             printButton(r)
         }
@@ -170,7 +172,7 @@ struct MainView: View {
         } else if printedFlash {
             footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
         } else if case .notFound = session.state {
-            footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav nahoře to zkusíš hned.")
+            footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav dole to zkusíš hned.")
         } else if r.isEmpty {
             footnote("Enter = nový text pod tímto, menším písmem")
         } else if !doc.auto {
@@ -365,7 +367,28 @@ struct InfoCard: View {
     }
 }
 
-/// Bar above the tabs with the last print error and the test-mode notice; empty when there is neither.
+/// Bar above the tabs on every screen: print notices (where printing happens) and the printer status.
+struct StatusBar: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var session: PrinterSession
+    var showsNotices = true
+    var showsStatus = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if showsNotices { PrintNotices(settings: settings, session: session) }
+            if showsStatus {
+                StatusPill(session: session)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
+    }
+}
+
+/// The last print error and the test-mode notice; empty when there is neither.
 struct PrintNotices: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
@@ -390,7 +413,6 @@ struct PrintNotices: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(Color(.systemGroupedBackground))
         }
     }
 }

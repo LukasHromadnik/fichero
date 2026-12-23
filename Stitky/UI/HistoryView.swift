@@ -17,8 +17,6 @@ struct HistoryView: View {
     @State private var refusedCount = 0
     @StateObject private var quickPrint = QuickPrint()
 
-    private var isReady: Bool { if case .ready = session.state { true } else { false } }
-
     var body: some View {
         let shown = HistoryStore.forDisplay(labels)
         NavigationStack {
@@ -33,18 +31,10 @@ struct HistoryView: View {
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                     .animation(.default, value: shown.map(\.persistentModelID))
-                    // Says why printing is off; hidden while the printer is connected.
-                    .safeAreaInset(edge: .top) {
-                        if !isReady {
-                            StatusPill(session: session)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(Color(.systemGroupedBackground))
-                        }
-                    }
-                    .safeAreaInset(edge: .bottom) { PrintNotices(settings: settings, session: session) }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar(settings: settings, session: session) }
             .background(Color(.systemGroupedBackground))
             .sensoryFeedback(.success, trigger: quickPrint.printedCount)
             .sensoryFeedback(.warning, trigger: refusedCount)
@@ -109,7 +99,7 @@ struct HistoryView: View {
         }
     }
 
-    /// The pill above the list says why; a printer that wasn't found is searched for again.
+    /// The status bar below the list says why; a printer that wasn't found is searched for again.
     private func refusePrint() {
         refusedCount += 1
         if case .notFound = session.state { session.retry() }

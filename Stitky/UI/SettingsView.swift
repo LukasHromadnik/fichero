@@ -125,6 +125,9 @@ struct SettingsView: View {
                     Text("Tiskárna se připojí a zkontroluje stav (víko, papír), ale štítek se nevytiskne. Tisk skončí úspěchem a zapíše se do historie. Platí i pro testovací vzor.")
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                StatusBar(settings: settings, session: session, showsNotices: false)
+            }
             .alert("Nová role", isPresented: $showNewRoll) {
                 TextField("Počet štítků", text: $draft)
                     .keyboardType(.numberPad)

@@ -15,7 +15,7 @@ struct RootView: View {
             MainView(settings: settings, session: session, picked: $picked)
                 .tabItem { Label("Tisk", systemImage: "printer") }
                 .tag(TabID.print)
-            HistoryView(calibration: settings.calibration) { label in
+            HistoryView(settings: settings, session: session) { label in
                 picked = label.doc
                 tab = .print
             }

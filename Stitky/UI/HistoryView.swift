@@ -1,16 +1,21 @@
 import SwiftData
 import SwiftUI
 
-/// Printed labels, newest first. Tap loads a label into the editor; swipe deletes one;
+/// Printed labels, newest first. Tap loads a label into the editor; swipe right prints it
+/// straight away, swipe left deletes it;
 /// "Smazat vše" deletes everything after confirmation (no undo, synced via iCloud).
 struct HistoryView: View {
-    let calibration: Calibration
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var session: PrinterSession
     let onPick: (HistoryLabel) -> Void
 
     @Query(sort: \HistoryLabel.lastPrinted, order: .reverse) private var labels: [HistoryLabel]
     @Environment(\.modelContext) private var context
     @Environment(\.displayScale) private var displayScale
     @State private var confirmDeleteAll = false
+    @StateObject private var quickPrint = QuickPrint()
+
+    private var isReady: Bool { if case .ready = session.state { true } else { false } }
 
     var body: some View {
         let shown = HistoryStore.forDisplay(labels)
@@ -25,9 +30,21 @@ struct HistoryView: View {
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
+                    .animation(.default, value: shown.map(\.persistentModelID))
+                    // Says why printing is off; hidden while the printer is connected.
+                    .safeAreaInset(edge: .top) {
+                        if !isReady {
+                            StatusPill(session: session)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(Color(.systemGroupedBackground))
+                        }
+                    }
+                    .safeAreaInset(edge: .bottom) { PrintNotices(settings: settings, session: session) }
                 }
             }
             .background(Color(.systemGroupedBackground))
+            .sensoryFeedback(.success, trigger: quickPrint.printedCount)
             .navigationTitle("Historie")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -49,18 +66,36 @@ struct HistoryView: View {
     }
 
     private func row(_ label: HistoryLabel) -> some View {
-        let r = TextRenderer.render(label.doc, spec: LabelSpec(lengthMM: label.lengthMM), cal: calibration)
+        let r = TextRenderer.render(label.doc, spec: LabelSpec(lengthMM: label.lengthMM), cal: settings.calibration)
         let mm = CGFloat(PhysicalScale.pointsPerMM(model: PhysicalScale.currentModel, screenScale: Double(displayScale)))
+        let phase = quickPrint.phase(of: label)
+        let canPrint = session.canPrint && !quickPrint.isActive && r.canPrint
         return Button { onPick(label) } label: {
             LabelPreview(canvas: r.preview, lengthMM: label.lengthMM, pointsPerMM: mm)
+                .overlay {
+                    if let phase {
+                        PrintOverlay(phase: phase, cornerRadius: 1.5 * mm).transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.35), value: phase == nil)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label.text)
+        .accessibilityValue(phase == .printing ? "Tisknu" : phase == .done ? "Vytištěno" : "")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .swipeActions(edge: .leading, allowsFullSwipe: canPrint) {
+            Button {
+                Task { await quickPrint.print(label, session: session, settings: settings, in: context) }
+            } label: {
+                Label("Tisk", systemImage: "printer")
+            }
+            .tint(canPrint ? Color.accentColor : Color.gray)
+            .disabled(!canPrint)
+        }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
                 run { try HistoryStore.delete(label, in: context) }

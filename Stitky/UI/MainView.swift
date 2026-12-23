@@ -48,7 +48,7 @@ struct MainView: View {
             .onChange(of: selection) { revealSelected(proxy) }
         }
         .background(Color(.systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) { bottomBar(r) }
+        .safeAreaInset(edge: .bottom) { PrintNotices(settings: settings, session: session) }
         .sensoryFeedback(.success, trigger: printedCount)
         .onChange(of: picked) {
             guard let new = picked else { return }
@@ -183,30 +183,6 @@ struct MainView: View {
     }
 
     // MARK: Bottom
-
-    @ViewBuilder private func bottomBar(_ r: RenderResult) -> some View {
-        let error = session.busy ? nil : session.lastError
-        if error != nil || settings.simulatePrint {
-        VStack(spacing: 10) {
-            if let e = error {
-                ErrorBanner(message: e)
-            }
-            if settings.simulatePrint {
-                Label("Testovací režim · štítek se nevytiskne", systemImage: "flask")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-                        ? .systemOrange
-                        : UIColor(red: 0.54, green: 0.29, blue: 0, alpha: 1) }))
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Color.orange.opacity(0.15), in: Capsule())
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
-        .background(Color(.systemGroupedBackground))
-        }
-    }
 
     @ViewBuilder private func printButton(_ r: RenderResult) -> some View {
         let enabled = session.canPrint && r.canPrint && !printedFlash
@@ -386,6 +362,36 @@ struct InfoCard: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// Bar above the tabs with the last print error and the test-mode notice; empty when there is neither.
+struct PrintNotices: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var session: PrinterSession
+
+    var body: some View {
+        let error = session.busy ? nil : session.lastError
+        if error != nil || settings.simulatePrint {
+            VStack(spacing: 10) {
+                if let e = error {
+                    ErrorBanner(message: e)
+                }
+                if settings.simulatePrint {
+                    Label("Testovací režim · štítek se nevytiskne", systemImage: "flask")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+                            ? .systemOrange
+                            : UIColor(red: 0.54, green: 0.29, blue: 0, alpha: 1) }))
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Color.orange.opacity(0.15), in: Capsule())
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(Color(.systemGroupedBackground))
+        }
     }
 }
 

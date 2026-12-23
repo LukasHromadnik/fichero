@@ -293,7 +293,7 @@ struct StatusPill: View {
         HStack(spacing: 8, content: content)
             .font(.subheadline)
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+            .floatingCapsule()
     }
 }
 
@@ -367,7 +367,8 @@ struct InfoCard: View {
     }
 }
 
-/// Bar above the tabs on every screen: print notices (where printing happens) and the printer status.
+/// Floats above the tabs on every screen: print notices (where printing happens) and the printer status.
+/// No background of its own, so the content scrolls behind it.
 struct StatusBar: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
@@ -384,7 +385,18 @@ struct StatusBar: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
+    }
+}
+
+private extension View {
+    /// Same look as the floating tab bar: glass where the system has it, blur elsewhere.
+    @ViewBuilder func floatingCapsule() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular, in: Capsule())
+        } else {
+            background(.regularMaterial, in: Capsule())
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+        }
     }
 }
 
@@ -408,6 +420,7 @@ struct PrintNotices: View {
                             : UIColor(red: 0.54, green: 0.29, blue: 0, alpha: 1) }))
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.orange.opacity(0.15), in: Capsule())
+                        .background(Color(.systemGroupedBackground), in: Capsule())
                 }
             }
             .frame(maxWidth: .infinity)
@@ -430,5 +443,7 @@ struct ErrorBanner: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        // Opaque under the tint: content scrolls behind the banner.
+        .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 }

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Labels waiting to be printed, oldest first. "Vytisknout vše" prints them one by one; tap loads a copy
+/// Labels waiting to be printed, oldest first. "Print all" prints them one by one; tap loads a copy
 /// into the editor, swipe right prints one, swipe left deletes it.
 struct QueueView: View {
     @ObservedObject var settings: AppSettings
@@ -21,8 +21,8 @@ struct QueueView: View {
         let rows = queue.rows(sorted)
         Group {
             if rows.isEmpty {
-                ContentUnavailableView("Fronta je prázdná", systemImage: "tray",
-                                       description: Text("Tlačítkem Do fronty na záložce Tisk sem přidáš štítky, které vytiskneš později."))
+                ContentUnavailableView("The queue is empty", systemImage: "tray",
+                                       description: Text("Use the Queue button on the Print tab to add labels to print later."))
             } else {
                 List(rows) { row in
                     self.row(row)
@@ -33,15 +33,15 @@ struct QueueView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Pinned, so that "Zastavit" is at hand also in a long queue.
+        // Pinned, so that "Stop" is at hand also in a long queue.
         .safeAreaInset(edge: .top, spacing: 0) { header(sorted) }
         .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar(settings: settings, session: session) }
         .background(Color(.systemGroupedBackground))
         .sensoryFeedback(.success, trigger: queue.printedCount)
         .sensoryFeedback(.warning, trigger: refusedCount)
-        .alert("Smazat celou frontu?", isPresented: $confirmDeleteAll) {
-            Button("Zrušit", role: .cancel) {}
-            Button("Smazat vše", role: .destructive) {
+        .alert("Delete the whole queue?", isPresented: $confirmDeleteAll) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete all", role: .destructive) {
                 run { try QueueStore.deleteAll(in: context) }
             }
         } message: {
@@ -55,11 +55,11 @@ struct QueueView: View {
         let printable = labels.filter(canPrint).map(\.id)
         return HStack {
             if queue.isRunning {
-                Button(queue.stopping ? "Zastavuji…" : "Zastavit") { queue.stop() }
+                Button(queue.stopping ? "Stopping…" : "Stop") { queue.stop() }
                     .tint(.red)
                     .disabled(queue.stopping)
             } else {
-                Button("Smazat vše") { confirmDeleteAll = true }
+                Button("Delete all") { confirmDeleteAll = true }
                     .tint(.red)
                     .disabled(labels.isEmpty)
             }
@@ -112,7 +112,7 @@ struct QueueView: View {
                     }
                     .animation(.easeInOut(duration: 0.35), value: phase == nil)
                 if !r.fits {
-                    Text("Nevejde se, uprav ho").font(.footnote.weight(.semibold)).foregroundStyle(.red)
+                    Text("Doesn’t fit, edit it").font(.footnote.weight(.semibold)).foregroundStyle(.red)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -121,7 +121,7 @@ struct QueueView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(row.text)
-        .accessibilityValue(phase == .printing ? "Tisknu" : phase == .done ? "Vytištěno" : r.fits ? "" : "Nevejde se, uprav ho")
+        .accessibilityValue(phase == .printing ? "Printing" : phase == .done ? "Printed" : r.fits ? "" : "Doesn’t fit, edit it")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -131,7 +131,7 @@ struct QueueView: View {
                     guard canPrint else { return refusePrint() }
                     Task { await queue.printOne(row.id, session: session, settings: settings, in: context) }
                 } label: {
-                    Label("Tisk", systemImage: "printer")
+                    Label("Print", systemImage: "printer")
                 }
                 .tint(canPrint ? Color.accentColor : Color.gray)
             }
@@ -141,7 +141,7 @@ struct QueueView: View {
                 Button(role: .destructive) {
                     run { try QueueStore.delete(row.id, in: context) }
                 } label: {
-                    Label("Smazat", systemImage: "trash")
+                    Label("Delete", systemImage: "trash")
                 }
             }
         }

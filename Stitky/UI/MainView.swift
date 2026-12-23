@@ -60,7 +60,7 @@ struct MainView: View {
         }
         .sensoryFeedback(.success, trigger: printedCount)
         .sensoryFeedback(.success, trigger: queuedCount)
-        .alert("Štítek se nepodařilo přidat do fronty", isPresented: $queueFailed) {
+        .alert("Couldn’t add the label to the queue", isPresented: $queueFailed) {
             Button("OK", role: .cancel) {}
         }
         .onChange(of: picked) {
@@ -122,19 +122,19 @@ struct MainView: View {
         switch session.state {
         case .bluetoothOff:
             InfoCard(icon: "antenna.radiowaves.left.and.right.slash", tint: .red,
-                     title: "Zapni Bluetooth",
-                     detail: "Ovládací centrum → ikona Bluetooth. Jakmile ho zapneš, aplikace se k tiskárně připojí sama.")
+                     title: "Turn on Bluetooth",
+                     detail: "Control Center → Bluetooth icon. Once it’s on, the app connects to the printer by itself.")
         case .unauthorized:
             InfoCard(icon: "lock", tint: .red,
-                     title: "Povol přístup k Bluetooth",
-                     detail: "Bez něj se aplikace k tiskárně nepřipojí. Nastavení → Fichero Štítky → Bluetooth.",
-                     action: ("Otevřít Nastavení", {
+                     title: "Allow Bluetooth access",
+                     detail: "The app can’t connect to the printer without it. Settings → Fichero Labels → Bluetooth.",
+                     action: ("Open Settings", {
                          if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                      }))
         case .searching where session.isFirstLaunch:
             InfoCard(icon: "printer", tint: .accentColor,
-                     title: "Zapni tiskárnu Fichero",
-                     detail: "Podrž tlačítko na tiskárně, dokud se nerozsvítí. Aplikace ji najde a připojí se sama – příště už automaticky.")
+                     title: "Turn on your Fichero printer",
+                     detail: "Hold the button on the printer until it lights up. The app finds it and connects by itself, next time too.")
         default:
             EmptyView()
         }
@@ -149,7 +149,7 @@ struct MainView: View {
                          pointsPerMM: CGFloat(PhysicalScale.pointsPerMM(model: PhysicalScale.currentModel,
                                                                         screenScale: Double(displayScale))),
                          overflow: !r.fits && !r.isEmpty,
-                         placeholder: r.isEmpty ? "Prázdný štítek" : nil,
+                         placeholder: r.isEmpty ? String(localized: "Empty label") : nil,
                          highlight: printing ? nil : r.blockRects[doc.blocks[doc.clampedSelection(selection)].id])
                 .padding(.vertical, 8)
         }
@@ -179,19 +179,19 @@ struct MainView: View {
             Text(EditorText.overflow(doc))
                 .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
         } else if printing {
-            footnote("Během tisku nejde text ani nastavení měnit")
+            footnote("Text and settings can’t be changed while printing")
         } else if printedFlash {
-            footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
+            footnote("Your text stays – print again, or clear it with the trash button")
         } else if case .notFound = session.state {
-            footnote("Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav dole to zkusíš hned.")
+            footnote("Turn on the printer – the app connects by itself. Tap the status below to retry now.")
         } else if r.isEmpty {
-            footnote("Enter = nový text pod tímto, menším písmem")
+            footnote("Return = new, smaller text below this one")
         } else if !doc.auto {
-            footnote("Ruční úprava. Zapnutím Automaticky se velikosti zase přizpůsobí štítku.")
+            footnote("Manual layout. Turn on Automatic to fit sizes to the label again.")
         }
     }
 
-    private func footnote(_ s: String) -> some View {
+    private func footnote(_ s: LocalizedStringKey) -> some View {
         Text(s).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 4)
     }
 
@@ -211,7 +211,7 @@ struct MainView: View {
         } label: {
             ActionCapsule(style: r.canPrint ? .secondary : .disabled) {
                 Image(systemName: "tray")
-                Text("Do fronty")
+                Text(String(localized: "queue.add", defaultValue: "Queue"))
             }
         }
         .disabled(!r.canPrint)
@@ -242,13 +242,13 @@ struct MainView: View {
             ActionCapsule(style: printedFlash ? .success : enabled || printing ? .primary : .disabled) {
                 if printing {
                     ProgressView().controlSize(.small).tint(.white)
-                    Text("Tisknu…")
+                    Text("Printing…")
                 } else if printedFlash {
                     Image(systemName: "checkmark")
-                    Text("Vytištěno")
+                    Text("Printed")
                 } else {
                     Image(systemName: "printer")
-                    Text("Tisk")
+                    Text("Print")
                 }
             }
         }
@@ -267,11 +267,11 @@ struct StatusPill: View {
         Group {
             switch session.state {
             case .searching:
-                pill { ProgressView().controlSize(.mini); Text("Hledám tiskárnu…").fontWeight(.semibold) }
+                pill { ProgressView().controlSize(.mini); Text("Looking for printer…").fontWeight(.semibold) }
             case .connecting:
                 pill {
                     ProgressView().controlSize(.mini)
-                    Text("Připojuji k \(session.knownPrinterName ?? "tiskárně")…").fontWeight(.semibold)
+                    Text(session.knownPrinterName.map { "Connecting to \($0)…" } ?? "Connecting to printer…").fontWeight(.semibold)
                 }
             case .ready(let name):
                 let displayName = StatusText.displayName(name)
@@ -289,19 +289,19 @@ struct StatusPill: View {
                 Button { session.retry() } label: {
                     pill {
                         dot(.orange)
-                        Text("Tiskárna nenalezena").fontWeight(.semibold).foregroundStyle(.primary)
+                        Text("Printer not found").fontWeight(.semibold).foregroundStyle(.primary)
                         Image(systemName: "arrow.clockwise")
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.accentColor)
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Tiskárna nenalezena, zkusit znovu")
+                .accessibilityLabel("Printer not found, try again")
                 .accessibilityAddTraits(.isButton)
             case .bluetoothOff:
-                pill { dot(.red); Text("Bluetooth je vypnutý").fontWeight(.semibold) }
+                pill { dot(.red); Text("Bluetooth is off").fontWeight(.semibold) }
             case .unauthorized:
-                pill { dot(.red); Text("Bez přístupu k Bluetooth").fontWeight(.semibold) }
+                pill { dot(.red); Text("No Bluetooth access").fontWeight(.semibold) }
             }
         }
         .lineLimit(1)
@@ -335,7 +335,7 @@ struct ReadyPillContent: View {
     }
 }
 
-#Preview("Kapsle – připojeno") {
+#Preview("Pill – connected") {
     let cases: [(BatteryBadge?, CounterLevel?)] = [
         (nil, nil), (.low, nil), (.critical, nil), (.charging, nil),
         (nil, .low), (nil, .critical), (.low, .critical), (.charging, .low),
@@ -356,9 +356,9 @@ struct ReadyPillContent: View {
 struct InfoCard: View {
     let icon: String
     let tint: Color
-    let title: String
-    let detail: String
-    var action: (String, () -> Void)?
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    var action: (LocalizedStringKey, () -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -433,7 +433,7 @@ struct PrintNotices: View {
                     ErrorBanner(message: e)
                 }
                 if settings.simulatePrint {
-                    Label("Testovací režim · štítek se nevytiskne", systemImage: "flask")
+                    Label("Test mode · no label will be printed", systemImage: "flask")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
                             ? .systemOrange

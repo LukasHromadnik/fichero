@@ -22,10 +22,10 @@ final class PrinterSession: ObservableObject {
     @Published private(set) var savingAutoOff = false
     @Published var lastError: String? { didSet { if let e = lastError { log("error \(e)") } } }
 
-    /// No printer remembered yet (first launch or after "Zapomenout tiskárnu").
+    /// No printer remembered yet (first launch or after "Forget printer").
     var isFirstLaunch: Bool { settings.printerID == nil }
 
-    /// Name for "Připojuji k …" while connecting to the remembered printer.
+    /// Name for "Connecting to …" while connecting to the remembered printer.
     var knownPrinterName: String? { settings.printerName.map(StatusText.displayName) }
 
     /// Key for the label counter: remembered serial, else printer name.
@@ -87,7 +87,7 @@ final class PrinterSession: ObservableObject {
         }
     }
 
-    /// Explicit retry from the "Tiskárna nenalezena" pill: drop whatever is pending and start over.
+    /// Explicit retry from the "Printer not found" pill: drop whatever is pending and start over.
     func retry() {
         link.stopScan()
         if let id = peripheralID { link.cancel(id) }
@@ -168,7 +168,7 @@ final class PrinterSession: ObservableObject {
         link.stopScan()
         transport?.markDisconnected()
         transport = t
-        let name = names[id] ?? advertised ?? settings.printerName ?? "Tiskárna"
+        let name = names[id] ?? advertised ?? settings.printerName ?? String(localized: "Printer")
         if id != settings.printerID { settings.printerSerial = nil }
         settings.printerID = id
         settings.printerName = name

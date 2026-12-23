@@ -46,7 +46,7 @@ struct LabelPreview: View {
         .overlay(RoundedRectangle(cornerRadius: 1.5 * mm)
             .strokeBorder(overflow ? Color.red : Color(.systemGray3), lineWidth: overflow ? 2 : 0.5))
         .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
-        .accessibilityLabel("Náhled štítku ve skutečné velikosti")
+        .accessibilityLabel("Label preview at actual size")
     }
 
     private func makeImage() -> CGImage? {

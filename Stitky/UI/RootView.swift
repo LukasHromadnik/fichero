@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Tabs: Tisk (editor + print button), Fronta, Historie, Nastavení.
+/// Tabs: Print (editor + print button), Queue, History, Settings.
 struct RootView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
@@ -19,17 +19,17 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             MainView(settings: settings, session: session, picked: $picked)
-                .tabItem { Label("Tisk", systemImage: "printer") }
+                .tabItem { Label("Print", systemImage: "printer") }
                 .tag(TabID.print)
             QueueView(settings: settings, session: session, queue: queue, onPick: pick)
-                .tabItem { Label("Fronta", systemImage: "tray") }
+                .tabItem { Label(String(localized: "queue.tab", defaultValue: "Queue"), systemImage: "tray") }
                 .badge(queued.count)
                 .tag(TabID.queue)
             HistoryView(settings: settings, session: session) { pick($0.doc) }
-                .tabItem { Label("Historie", systemImage: "clock.arrow.circlepath") }
+                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
                 .tag(TabID.history)
             SettingsView(settings: settings, session: session)
-                .tabItem { Label("Nastavení", systemImage: "gearshape") }
+                .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(TabID.settings)
         }
         .onChange(of: queue.isRunning) { _, running in

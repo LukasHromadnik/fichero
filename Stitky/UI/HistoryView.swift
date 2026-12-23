@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Printed labels, newest first. Tap loads a label into the editor; swipe right prints it
 /// straight away, swipe left deletes it;
-/// "Smazat vše" deletes everything after confirmation (no undo, synced via iCloud).
+/// "Delete all" deletes everything after confirmation (no undo, synced via iCloud).
 struct HistoryView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var session: PrinterSession
@@ -22,8 +22,8 @@ struct HistoryView: View {
         NavigationStack {
             Group {
                 if shown.isEmpty {
-                    ContentUnavailableView("Zatím nic", systemImage: "clock.arrow.circlepath",
-                                           description: Text("Každý vytištěný štítek se tu objeví. Ťuknutím ho pak vrátíš do editoru."))
+                    ContentUnavailableView("Nothing yet", systemImage: "clock.arrow.circlepath",
+                                           description: Text("Every label you print shows up here. Tap one to load it back into the editor."))
                 } else {
                     List(shown) { label in
                         row(label)
@@ -38,18 +38,18 @@ struct HistoryView: View {
             .background(Color(.systemGroupedBackground))
             .sensoryFeedback(.success, trigger: quickPrint.printedCount)
             .sensoryFeedback(.warning, trigger: refusedCount)
-            .navigationTitle("Historie")
+            .navigationTitle("History")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Smazat vše") { confirmDeleteAll = true }
+                    Button("Delete all") { confirmDeleteAll = true }
                         .tint(.red)
                         .disabled(shown.isEmpty)
                 }
             }
-            .alert("Smazat celou historii?", isPresented: $confirmDeleteAll) {
-                Button("Zrušit", role: .cancel) {}
-                Button("Smazat vše", role: .destructive) {
+            .alert("Delete all history?", isPresented: $confirmDeleteAll) {
+                Button("Cancel", role: .cancel) {}
+                Button("Delete all", role: .destructive) {
                     run { try HistoryStore.deleteAll(in: context) }
                 }
             } message: {
@@ -77,7 +77,7 @@ struct HistoryView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label.text)
-        .accessibilityValue(phase == .printing ? "Tisknu" : phase == .done ? "Vytištěno" : "")
+        .accessibilityValue(phase == .printing ? "Printing" : phase == .done ? "Printed" : "")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -86,7 +86,7 @@ struct HistoryView: View {
                 guard canPrint else { return refusePrint() }
                 Task { await quickPrint.print(label, session: session, settings: settings, in: context) }
             } label: {
-                Label("Tisk", systemImage: "printer")
+                Label("Print", systemImage: "printer")
             }
             .tint(canPrint ? Color.accentColor : Color.gray)
         }
@@ -94,7 +94,7 @@ struct HistoryView: View {
             Button(role: .destructive) {
                 run { try HistoryStore.delete(label, in: context) }
             } label: {
-                Label("Smazat", systemImage: "trash")
+                Label("Delete", systemImage: "trash")
             }
         }
     }

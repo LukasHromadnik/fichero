@@ -5,9 +5,9 @@ enum ConnectionRules {
     enum CentralReaction: Equatable {
         /// Bluetooth usable: (re)start connecting.
         case resume
-        /// Powered off or unsupported: show "Bluetooth je vypnutý".
+        /// Powered off or unsupported: show "Bluetooth is off".
         case off
-        /// Permission denied: show "Bez přístupu k Bluetooth".
+        /// Permission denied: show "No Bluetooth access".
         case unauthorized
         /// Stack resetting / unknown: existing connections are invalid; tear down and wait.
         case lost
@@ -34,7 +34,7 @@ enum ConnectionRules {
         }
     }
 
-    /// After the connect timeout only the label changes to "Tiskárna nenalezena"; the pending
+    /// After the connect timeout only the label changes to "Printer not found"; the pending
     /// connect (which never expires in CoreBluetooth) and the scan keep running, so the app
     /// connects by itself as soon as the printer is switched on.
     static let onConnectTimeout = TimeoutReaction(cancelPendingConnect: false, stopScan: false)

@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Text blocks of the label: "Automaticky" switch, one row per block, controls of the selected
-/// block (also while typing), "Přidat text" and "Smazat vše". Every edit goes through `LabelDoc` ops.
+/// Text blocks of the label: "Automatic" switch, one row per block, controls of the selected
+/// block (also while typing), "Add text" and "Clear all". Every edit goes through `LabelDoc` ops.
 struct BlockEditorCard: View {
     @Binding var doc: LabelDoc
     @Binding var selection: Int
@@ -35,8 +35,8 @@ struct BlockEditorCard: View {
     private var autoRow: some View {
         Toggle(isOn: Binding(get: { doc.auto }, set: { doc.setAuto($0, box: box) })) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Automaticky").font(.body.weight(.semibold))
-                Text(doc.auto ? "Velikosti se přizpůsobí štítku" : "Vypnuto – velikost a polohu řídíš ty")
+                Text("Automatic").font(.body.weight(.semibold))
+                Text(doc.auto ? "Text sizes adapt to the label" : "Off – you set size and position")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -53,7 +53,7 @@ struct BlockEditorCard: View {
             HStack(spacing: 8) {
                 BlockTextField(
                     text: block.text,
-                    placeholder: i == 0 ? "Napiš text štítku…" : "Další text…",
+                    placeholder: i == 0 ? String(localized: "Type label text…") : String(localized: "More text…"),
                     font: Self.font(first: i == 0),
                     isFocused: editing && selected,
                     onChange: { typed(block.id, $0) },
@@ -82,13 +82,13 @@ struct BlockEditorCard: View {
     private func controls(_ block: TextBlock, cap: Double?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                label("Velikost")
+                label(String(localized: "size.text", defaultValue: "Size"))
                 HStack(spacing: 0) {
-                    stepButton("minus", "Zmenšit", disabled: (cap ?? 0) <= 2) { doc.stepSize(block.id, by: -1, box: box) }
+                    stepButton("minus", "Smaller", disabled: (cap ?? 0) <= 2) { doc.stepSize(block.id, by: -1, box: box) }
                     Text(cap.map(Self.format) ?? "–")
                         .font(.subheadline.weight(.semibold)).monospacedDigit()
                         .frame(width: 64)
-                    stepButton("plus", "Zvětšit", disabled: (cap ?? 0) >= 10) { doc.stepSize(block.id, by: 1, box: box) }
+                    stepButton("plus", "Larger", disabled: (cap ?? 0) >= 10) { doc.stepSize(block.id, by: 1, box: box) }
                 }
                 .background(Color(.systemGroupedBackground), in: RoundedRectangle(cornerRadius: 9))
                 Spacer(minLength: 0)
@@ -99,10 +99,10 @@ struct BlockEditorCard: View {
                         .background(Color.red.opacity(0.12), in: Circle())
                 }
                 .tint(.red)
-                .accessibilityLabel("Smazat tento text")
+                .accessibilityLabel("Delete this text")
             }
             HStack(spacing: 12) {
-                label("Poloha")
+                label(String(localized: "Position"))
                 AnchorGrid(current: doc.auto ? nil : (block.h, block.v)) { h, v in
                     doc.setAnchor(block.id, h: h, v: v, box: box)
                 }
@@ -118,7 +118,7 @@ struct BlockEditorCard: View {
         Text(s).font(.subheadline).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
     }
 
-    private func stepButton(_ icon: String, _ a11y: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+    private func stepButton(_ icon: String, _ a11y: LocalizedStringKey, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .medium))
@@ -136,21 +136,21 @@ struct BlockEditorCard: View {
                 selection = doc.insertBlock(after: doc.blocks.count - 1, box: box)
                 editing = true
             } label: {
-                Label("Přidat text", systemImage: "plus")
+                Label("Add text", systemImage: "plus")
                     .font(.body.weight(.semibold))
                     .frame(minHeight: 44)
                     .padding(.horizontal, 8)
             }
             Spacer()
             Button(action: onClear) {
-                Label("Smazat vše", systemImage: "trash")
+                Label("Clear all", systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12)
                     .frame(minHeight: 36)
                     .background(Color.red.opacity(0.12), in: Capsule())
             }
             .tint(.red)
-            .accessibilityLabel("Smazat celý štítek")
+            .accessibilityLabel("Clear the whole label")
         }
         .padding(.vertical, 4).padding(.horizontal, 8)
     }
@@ -202,10 +202,11 @@ struct BlockEditorCard: View {
         return doc.auto ? nil : block.capMM
     }
 
-    /// "4 mm", "4,5 mm".
+    /// "4 mm", "4.5 mm"; number format as set in the system.
     static func format(_ mm: Double) -> String {
-        let tenths = Int((mm * 10).rounded())
-        return tenths % 10 == 0 ? "\(tenths / 10) mm" : "\(tenths / 10),\(tenths % 10) mm"
+        Measurement(value: mm, unit: UnitLength.millimeters).formatted(
+            .measurement(width: .abbreviated, usage: .asProvided,
+                         numberFormatStyle: .number.precision(.fractionLength(0...1))))
     }
 
     private static func font(first: Bool) -> UIFont {
@@ -221,8 +222,12 @@ private struct AnchorGrid: View {
     let current: (HAnchor, VAnchor)?
     let pick: (HAnchor, VAnchor) -> Void
 
-    private static let hName: [HAnchor: String] = [.leading: "vlevo", .center: "uprostřed", .trailing: "vpravo"]
-    private static let vName: [VAnchor: String] = [.top: "nahoře", .middle: "uprostřed", .bottom: "dole"]
+    private static let hName: [HAnchor: String] = [
+        .leading: String(localized: "left"), .center: String(localized: "center"), .trailing: String(localized: "right"),
+    ]
+    private static let vName: [VAnchor: String] = [
+        .top: String(localized: "top"), .middle: String(localized: "middle"), .bottom: String(localized: "bottom"),
+    ]
 
     var body: some View {
         Grid(horizontalSpacing: 3, verticalSpacing: 3) {
@@ -250,7 +255,7 @@ private struct AnchorGrid: View {
                             in: RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Kotva \(Self.vName[v]!) \(Self.hName[h]!)")
+        .accessibilityLabel("Anchor \(Self.vName[v]!) \(Self.hName[h]!)")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -263,24 +268,24 @@ private struct Arrows: View {
         Grid(horizontalSpacing: 3, verticalSpacing: 3) {
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                arrow("chevron.up", "Posunout nahoru") { nudge(0, -1) }
+                arrow("chevron.up", "Move up") { nudge(0, -1) }
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
             }
             GridRow {
-                arrow("chevron.left", "Posunout doleva") { nudge(-1, 0) }
-                Text("0,5").font(.system(size: 10)).foregroundStyle(.secondary)
-                arrow("chevron.right", "Posunout doprava") { nudge(1, 0) }
+                arrow("chevron.left", "Move left") { nudge(-1, 0) }
+                Text(0.5.formatted()).font(.system(size: 10)).foregroundStyle(.secondary)
+                arrow("chevron.right", "Move right") { nudge(1, 0) }
             }
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                arrow("chevron.down", "Posunout dolů") { nudge(0, 1) }
+                arrow("chevron.down", "Move down") { nudge(0, 1) }
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
             }
         }
         .frame(width: 108)
     }
 
-    private func arrow(_ icon: String, _ a11y: String, action: @escaping () -> Void) -> some View {
+    private func arrow(_ icon: String, _ a11y: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .bold))

@@ -19,8 +19,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Sytost") {
-                    Picker("Sytost", selection: $settings.density) {
+                Section("Density") {
+                    Picker("Density", selection: $settings.density) {
                         Text("Light").tag(Density.light)
                         Text("Medium").tag(Density.medium)
                         Text("Thick").tag(Density.thick)
@@ -29,18 +29,18 @@ struct SettingsView: View {
                     .labelsHidden()
                 }
 
-                Section("Štítek") {
-                    LabeledContent("Rozměr", value: "\(settings.spec.lengthMM) × 14 mm")
+                Section("Label") {
+                    LabeledContent(String(localized: "size.label", defaultValue: "Size"), value: "\(settings.spec.lengthMM) × 14 mm")
                 }
 
                 Section {
                     Stepper(value: $settings.calibration.feedShift, in: -40...40) {
-                        Text("Posun délky ") + Text("\(signed(settings.calibration.feedShift)) bodů").foregroundStyle(.secondary)
+                        Text("Lengthwise shift ") + Text("\(signed(settings.calibration.feedShift)) dots").foregroundStyle(.secondary)
                     }
                     Stepper(value: $settings.calibration.acrossShift, in: -16...16) {
-                        Text("Posun napříč ") + Text("\(signed(settings.calibration.acrossShift)) px").foregroundStyle(.secondary)
+                        Text("Crosswise shift ") + Text("\(signed(settings.calibration.acrossShift)) px").foregroundStyle(.secondary)
                     }
-                    Button("Vytisknout testovací vzor") {
+                    Button("Print test pattern") {
                         Task {
                             let simulated = settings.simulatePrint
                             let key = session.counterKey
@@ -51,13 +51,13 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(!session.canPrint)
-                    Button("Obnovit výchozí kalibraci") { settings.resetCalibration() }
+                    Button("Reset calibration") { settings.resetCalibration() }
                 } header: {
-                    Text("Kalibrace")
+                    Text("Calibration")
                 } footer: {
                     Text(connected
-                         ? "Když text na papíře nesedí s náhledem, vytiskni vzor a dolaď posuny. 8 bodů = 1 mm."
-                         : "Testovací vzor jde vytisknout jen s připojenou tiskárnou.")
+                         ? "If the print doesn’t match the preview, print the pattern and adjust the shifts. 8 dots = 1 mm."
+                         : "Connect the printer to print the test pattern.")
                 }
 
                 Section {
@@ -67,12 +67,12 @@ struct SettingsView: View {
                                 Text([session.model, session.firmware.map { "fw \($0)" }]
                                     .compactMap { $0 }.joined(separator: " · "))
                             } else {
-                                Text("Nepřipojeno").foregroundStyle(.orange)
+                                Text("Not connected").foregroundStyle(.orange)
                             }
                         }
                         if connected,
                            let b = StatusText.settingsBattery(percent: session.battery, charging: session.charging) {
-                            LabeledContent("Baterie") {
+                            LabeledContent("Battery") {
                                 Text(b.text)
                                     .monospacedDigit()
                                     .foregroundStyle(b.badge?.color ?? .primary)
@@ -82,7 +82,7 @@ struct SettingsView: View {
                             autoOffRow
                         }
                         if let serial = settings.printerSerial {
-                            LabeledContent("ID zařízení") {
+                            LabeledContent("Device ID") {
                                 Text(serial)
                                     .font(.body.monospaced())
                                     .foregroundStyle(.secondary)
@@ -92,63 +92,63 @@ struct SettingsView: View {
                         if let key = session.counterKey {
                             let status = LabelCounter.status(rolls: rolls, tallies: tallies, printerKey: key)
                             if let status {
-                                LabeledContent("Štítky") {
+                                LabeledContent("Labels") {
                                     Text(CounterText.settings(status))
                                         .monospacedDigit()
                                         .foregroundStyle(color(status.level))
                                 }
                             }
-                            Button(status == nil ? "Nastavit roli…" : "Nová role…") {
+                            Button(status == nil ? "Set up roll…" : "New roll…") {
                                 draft = status.map { String($0.total) } ?? ""
                                 showNewRoll = true
                             }
                             .disabled(!connected)
                         }
-                        Button("Zapomenout tiskárnu", role: .destructive) { session.forget() }
+                        Button("Forget printer", role: .destructive) { session.forget() }
                     } else {
-                        Text("Žádná tiskárna").foregroundStyle(.secondary)
+                        Text("No printer").foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Tiskárna")
+                    Text("Printer")
                 } footer: {
                     if !connected, session.knownPrinterName != nil, session.counterKey != nil {
-                        Text("Novou roli jde nastavit jen s připojenou tiskárnou.")
+                        Text("Connect the printer to set up a new roll.")
                     }
                 }
 
                 Section {
-                    Toggle("Simulovat tisk", isOn: $settings.simulatePrint)
+                    Toggle("Simulate printing", isOn: $settings.simulatePrint)
                         .tint(.orange)
                 } header: {
-                    Text("Vývojář")
+                    Text("Developer")
                 } footer: {
-                    Text("Tiskárna se připojí a zkontroluje stav (víko, papír), ale štítek se nevytiskne. Tisk skončí úspěchem a zapíše se do historie. Platí i pro testovací vzor.")
+                    Text("The printer connects and checks its status (cover, paper), but no label is printed. The job succeeds and is saved to history. Also applies to the test pattern.")
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 StatusBar(settings: settings, session: session, showsNotices: false)
             }
-            .alert("Nová role", isPresented: $showNewRoll) {
-                TextField("Počet štítků", text: $draft)
+            .alert("New roll", isPresented: $showNewRoll) {
+                TextField("Number of labels", text: $draft)
                     .keyboardType(.numberPad)
-                Button("Zrušit", role: .cancel) {}
-                Button("Uložit") {
+                Button("Cancel", role: .cancel) {}
+                Button("Save") {
                     if let key = session.counterKey, let total = RollInput.value(draft) {
                         CounterRecorder.startRoll(printerKey: key, total: total, in: modelContext)
                     }
                 }
                 .disabled(RollInput.value(draft) == nil)
             } message: {
-                Text("Kolik štítků je v nové roli?")
+                Text("How many labels are on the new roll?")
             }
-            .alert("Automatické vypnutí se nepodařilo nastavit", isPresented: $showAutoOffError) {
+            .alert("Couldn’t set auto power-off", isPresented: $showAutoOffError) {
                 Button("OK") {}
             }
             .onChange(of: draft) { _, new in
                 let clean = RollInput.sanitize(new)
                 if clean != new { draft = clean }
             }
-            .navigationTitle("Nastavení")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }
         .onAppear { session.refreshBattery() }
@@ -156,9 +156,9 @@ struct SettingsView: View {
 
     private var autoOffRow: some View {
         let disabled = session.autoOff == nil || session.savingAutoOff || session.busy
-        return LabeledContent("Automatické vypnutí") {
+        return LabeledContent("Auto power-off") {
             Menu {
-                Picker("Automatické vypnutí", selection: Binding(
+                Picker("Auto power-off", selection: Binding(
                     get: { session.autoOff ?? -1 },
                     set: { minutes in
                         guard minutes != session.autoOff else { return }

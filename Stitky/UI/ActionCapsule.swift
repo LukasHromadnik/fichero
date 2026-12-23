@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Look of the main buttons at the top right of the Tisk and Fronta tabs.
+/// Look of the main buttons at the top right of the Print and Queue tabs.
 struct ActionCapsule<Content: View>: View {
     enum Style { case primary, secondary, success, disabled }
 

@@ -1,0 +1,1368 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ dots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bodů"
+          }
+        }
+      }
+    },
+    "%@ px" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ px"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "Add text" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat text"
+          }
+        }
+      }
+    },
+    "Allow Bluetooth access" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povol přístup k Bluetooth"
+          }
+        }
+      }
+    },
+    "Anchor %@ %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotva %1$@ %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchor %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Auto power-off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatické vypnutí"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaticky"
+          }
+        }
+      }
+    },
+    "Battery" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baterie"
+          }
+        }
+      }
+    },
+    "Bluetooth is off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth je vypnutý"
+          }
+        }
+      }
+    },
+    "Calibration" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrace"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Clear all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat vše"
+          }
+        }
+      }
+    },
+    "Clear the whole label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat celý štítek"
+          }
+        }
+      }
+    },
+    "Connect the printer to print the test pattern." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testovací vzor jde vytisknout jen s připojenou tiskárnou."
+          }
+        }
+      }
+    },
+    "Connect the printer to set up a new roll." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novou roli jde nastavit jen s připojenou tiskárnou."
+          }
+        }
+      }
+    },
+    "Connecting to %@…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojuji k %@…"
+          }
+        }
+      }
+    },
+    "Connecting to printer…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojuji k tiskárně…"
+          }
+        }
+      }
+    },
+    "Control Center → Bluetooth icon. Once it’s on, the app connects to the printer by itself." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovládací centrum → ikona Bluetooth. Jakmile ho zapneš, aplikace se k tiskárně připojí sama."
+          }
+        }
+      }
+    },
+    "Couldn’t add the label to the queue" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Štítek se nepodařilo přidat do fronty"
+          }
+        }
+      }
+    },
+    "Couldn’t set auto power-off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatické vypnutí se nepodařilo nastavit"
+          }
+        }
+      }
+    },
+    "Cover open" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřené víko"
+          }
+        }
+      }
+    },
+    "Crosswise shift " : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posun napříč "
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat"
+          }
+        }
+      }
+    },
+    "Delete all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat vše"
+          }
+        }
+      }
+    },
+    "Delete all history?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat celou historii?"
+          }
+        }
+      }
+    },
+    "Delete the whole queue?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat celou frontu?"
+          }
+        }
+      }
+    },
+    "Delete this text" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat tento text"
+          }
+        }
+      }
+    },
+    "Density" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sytost"
+          }
+        }
+      }
+    },
+    "Developer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vývojář"
+          }
+        }
+      }
+    },
+    "Device ID" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID zařízení"
+          }
+        }
+      }
+    },
+    "Doesn’t fit – the smallest text would be under 2 mm. Enlarge it with + (switches to manual layout)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevejde se – nejmenší text by měl pod 2 mm. Zvětši ho tlačítkem + (přepne na ruční úpravu)."
+          }
+        }
+      }
+    },
+    "Doesn’t fit, edit it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevejde se, uprav ho"
+          }
+        }
+      }
+    },
+    "Empty label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prázdný štítek"
+          }
+        }
+      }
+    },
+    "Every label you print shows up here. Tap one to load it back into the editor." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý vytištěný štítek se tu objeví. Ťuknutím ho pak vrátíš do editoru."
+          }
+        }
+      }
+    },
+    "Forget printer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapomenout tiskárnu"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historie"
+          }
+        }
+      }
+    },
+    "Hold the button on the printer until it lights up. The app finds it and connects by itself, next time too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrž tlačítko na tiskárně, dokud se nerozsvítí. Aplikace ji najde a připojí se sama – příště už automaticky."
+          }
+        }
+      }
+    },
+    "How many labels are on the new roll?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolik štítků je v nové roli?"
+          }
+        }
+      }
+    },
+    "If the print doesn’t match the preview, print the pattern and adjust the shifts. 8 dots = 1 mm." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když text na papíře nesedí s náhledem, vytiskni vzor a dolaď posuny. 8 bodů = 1 mm."
+          }
+        }
+      }
+    },
+    "Label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Štítek"
+          }
+        }
+      }
+    },
+    "Label preview at actual size" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Náhled štítku ve skutečné velikosti"
+          }
+        }
+      }
+    },
+    "Labels" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Štítky"
+          }
+        }
+      }
+    },
+    "Larger" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvětšit"
+          }
+        }
+      }
+    },
+    "Lengthwise shift " : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posun délky "
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Looking for printer…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledám tiskárnu…"
+          }
+        }
+      }
+    },
+    "Manual layout. Turn on Automatic to fit sizes to the label again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruční úprava. Zapnutím Automaticky se velikosti zase přizpůsobí štítku."
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        }
+      }
+    },
+    "More text…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další text…"
+          }
+        }
+      }
+    },
+    "Move down" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout dolů"
+          }
+        }
+      }
+    },
+    "Move left" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout doleva"
+          }
+        }
+      }
+    },
+    "Move right" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout doprava"
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout nahoru"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikdy"
+          }
+        }
+      }
+    },
+    "New roll" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová role"
+          }
+        }
+      }
+    },
+    "New roll…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová role…"
+          }
+        }
+      }
+    },
+    "No Bluetooth access" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez přístupu k Bluetooth"
+          }
+        }
+      }
+    },
+    "No printer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná tiskárna"
+          }
+        }
+      }
+    },
+    "Not connected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřipojeno"
+          }
+        }
+      }
+    },
+    "Nothing yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nic"
+          }
+        }
+      }
+    },
+    "Number of labels" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet štítků"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Off – you set size and position" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuto – velikost a polohu řídíš ty"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení"
+          }
+        }
+      }
+    },
+    "Out of paper" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Došel papír"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha"
+          }
+        }
+      }
+    },
+    "Print" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisk"
+          }
+        }
+      }
+    },
+    "Print all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytisknout vše"
+          }
+        }
+      }
+    },
+    "Print all (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytisknout vše (%lld)"
+          }
+        }
+      }
+    },
+    "Print not finished (timed out)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisk nedokončen (vypršel čas)"
+          }
+        }
+      }
+    },
+    "Print test pattern" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytisknout testovací vzor"
+          }
+        }
+      }
+    },
+    "Printed" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytištěno"
+          }
+        }
+      }
+    },
+    "Printer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna"
+          }
+        }
+      }
+    },
+    "Printer disconnected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna se odpojila"
+          }
+        }
+      }
+    },
+    "Printer not found" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna nenalezena"
+          }
+        }
+      }
+    },
+    "Printer not found, try again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna nenalezena, zkusit znovu"
+          }
+        }
+      }
+    },
+    "Printer overheated" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna se přehřála"
+          }
+        }
+      }
+    },
+    "Printer rejected the job" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna tisk odmítla"
+          }
+        }
+      }
+    },
+    "Printing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisknu"
+          }
+        }
+      }
+    },
+    "Printing %lld of %lld…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisknu %1$lld z %2$lld…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printing %1$lld of %2$lld…"
+          }
+        }
+      }
+    },
+    "Printing…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisknu…"
+          }
+        }
+      }
+    },
+    "Reset calibration" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovit výchozí kalibraci"
+          }
+        }
+      }
+    },
+    "Return = new, smaller text below this one" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter = nový text pod tímto, menším písmem"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit"
+          }
+        }
+      }
+    },
+    "Set up roll…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavit roli…"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení"
+          }
+        }
+      }
+    },
+    "Simulate printing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simulovat tisk"
+          }
+        }
+      }
+    },
+    "Smaller" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmenšit"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit"
+          }
+        }
+      }
+    },
+    "Stopping…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavuji…"
+          }
+        }
+      }
+    },
+    "Test mode · no label will be printed" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testovací režim · štítek se nevytiskne"
+          }
+        }
+      }
+    },
+    "Text %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text %lld"
+          }
+        }
+      }
+    },
+    "Text and settings can’t be changed while printing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Během tisku nejde text ani nastavení měnit"
+          }
+        }
+      }
+    },
+    "Text doesn’t fit – shorten it or split it into lines" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text se nevejde – zkrať ho nebo rozděl na řádky"
+          }
+        }
+      }
+    },
+    "Text runs off the label – make it smaller or move it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text přesahuje štítek – zmenši ho nebo posuň"
+          }
+        }
+      }
+    },
+    "Text sizes adapt to the label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velikosti se přizpůsobí štítku"
+          }
+        }
+      }
+    },
+    "The app can’t connect to the printer without it. Settings → Fichero Labels → Bluetooth." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez něj se aplikace k tiskárně nepřipojí. Nastavení → Fichero Štítky → Bluetooth."
+          }
+        }
+      }
+    },
+    "The printer connects and checks its status (cover, paper), but no label is printed. The job succeeds and is saved to history. Also applies to the test pattern." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiskárna se připojí a zkontroluje stav (víko, papír), ale štítek se nevytiskne. Tisk skončí úspěchem a zapíše se do historie. Platí i pro testovací vzor."
+          }
+        }
+      }
+    },
+    "The queue is empty" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronta je prázdná"
+          }
+        }
+      }
+    },
+    "Thick" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thick"
+          }
+        }
+      }
+    },
+    "This deletes all %lld labels on all devices using this iCloud account. This can’t be undone." : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Smaže se %lld štítek na všech zařízeních s tímto iCloudem. Nejde to vrátit."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Smažou se všechny %lld štítky na všech zařízeních s tímto iCloudem. Nejde to vrátit."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Smaže se všech %lld štítků na všech zařízeních s tímto iCloudem. Nejde to vrátit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Smaže se všech %lld štítků na všech zařízeních s tímto iCloudem. Nejde to vrátit."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This deletes %lld label on all devices using this iCloud account. This can’t be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This deletes all %lld labels on all devices using this iCloud account. This can’t be undone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Turn on Bluetooth" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni Bluetooth"
+          }
+        }
+      }
+    },
+    "Turn on the printer – the app connects by itself. Tap the status below to retry now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni tiskárnu – aplikace se připojí sama. Ťuknutím na stav dole to zkusíš hned."
+          }
+        }
+      }
+    },
+    "Turn on your Fichero printer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni tiskárnu Fichero"
+          }
+        }
+      }
+    },
+    "Type label text…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napiš text štítku…"
+          }
+        }
+      }
+    },
+    "Use the Queue button on the Print tab to add labels to print later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tlačítkem Do fronty na záložce Tisk sem přidáš štítky, které vytiskneš později."
+          }
+        }
+      }
+    },
+    "Your text stays – print again, or clear it with the trash button" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text zůstává – tiskni znovu, nebo ho smaž košem"
+          }
+        }
+      }
+    },
+    "bottom" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dole"
+          }
+        }
+      }
+    },
+    "center" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uprostřed"
+          }
+        }
+      }
+    },
+    "charging" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nabíjí se"
+          }
+        }
+      }
+    },
+    "close it and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zavři ho a zkus to znovu."
+          }
+        }
+      }
+    },
+    "labels running low, %lld left" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "docházejí štítky, zbývá %lld"
+          }
+        }
+      }
+    },
+    "left" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vlevo"
+          }
+        }
+      }
+    },
+    "load a new roll of labels." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vlož novou roli štítků."
+          }
+        }
+      }
+    },
+    "low battery" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "slabá baterie"
+          }
+        }
+      }
+    },
+    "low battery %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "slabá baterie %@"
+          }
+        }
+      }
+    },
+    "middle" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uprostřed"
+          }
+        }
+      }
+    },
+    "queue.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do fronty"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue"
+          }
+        }
+      }
+    },
+    "queue.tab" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronta"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue"
+          }
+        }
+      }
+    },
+    "reconnecting…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "připojuji znovu…"
+          }
+        }
+      }
+    },
+    "right" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vpravo"
+          }
+        }
+      }
+    },
+    "size.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozměr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "size.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velikost"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "top" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nahoře"
+          }
+        }
+      }
+    },
+    "try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zkus to znovu."
+          }
+        }
+      }
+    },
+    "turn it off and on." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vypni a zapni ji."
+          }
+        }
+      }
+    },
+    "wait a moment." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chvíli počkej."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

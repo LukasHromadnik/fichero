@@ -45,13 +45,17 @@ struct PrinterStatus: Equatable {
         charging = byte & 0x20 != 0
     }
 
+    static let coverOpenText = String(localized: "Cover open")
+    static let noPaperText = String(localized: "Out of paper")
+    static let overheatedText = String(localized: "Printer overheated")
+
     var canPrint: Bool { problem == nil }
 
-    /// Czech, user-facing reason printing is blocked, or nil.
+    /// User-facing reason printing is blocked, or nil.
     var problem: String? {
-        if coverOpen { return "Otevřené víko" }
-        if noPaper { return "Došel papír" }
-        if overheated { return "Tiskárna se přehřála" }
+        if coverOpen { return Self.coverOpenText }
+        if noPaper { return Self.noPaperText }
+        if overheated { return Self.overheatedText }
         return nil
     }
 }

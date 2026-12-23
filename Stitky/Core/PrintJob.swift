@@ -17,9 +17,9 @@ enum PrintError: Error, Equatable {
     var message: String {
         switch self {
         case .notReady(let problem): return problem
-        case .timeout: return "Tisk nedokončen (vypršel čas)"
-        case .disconnected: return "Tiskárna se odpojila"
-        case .rejected: return "Tiskárna tisk odmítla"
+        case .timeout: return String(localized: "Print not finished (timed out)")
+        case .disconnected: return String(localized: "Printer disconnected")
+        case .rejected: return String(localized: "Printer rejected the job")
         }
     }
 }

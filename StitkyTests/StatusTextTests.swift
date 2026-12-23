@@ -21,9 +21,9 @@ final class StatusTextTests: XCTestCase {
             XCTAssertEqual(v?.text, text, line: line)
             XCTAssertEqual(v?.badge, badge, line: line)
         }
-        check(87, false, "87 %", nil)
-        check(20, false, "20 %", .low)
-        check(10, false, "10 %", .critical)
+        check(87, false, "87\u{a0}%", nil)
+        check(20, false, "20\u{a0}%", .low)
+        check(10, false, "10\u{a0}%", .critical)
         check(80, true, "nabíjí se", .charging)
         check(nil, true, "nabíjí se", .charging)
         XCTAssertNil(StatusText.settingsBattery(percent: nil, charging: false))
@@ -35,11 +35,11 @@ final class StatusTextTests: XCTestCase {
                                                     labels: CounterStatus(remaining: 87, total: 120)), n)
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 12, battery: .low,
                                                     labels: CounterStatus(remaining: 30, total: 120)),
-                       "FICHERO_5836, slabá baterie 12 %, docházejí štítky, zbývá 30")
+                       "FICHERO_5836, slabá baterie 12\u{a0}%, docházejí štítky, zbývá 30")
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 8, battery: .critical, labels: nil),
-                       "FICHERO_5836, slabá baterie 8 %")
+                       "FICHERO_5836, slabá baterie 8\u{a0}%")
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: .charging, labels: nil),
-                       "FICHERO_5836, nabíjí se, 80 %")
+                       "FICHERO_5836, nabíjí se, 80\u{a0}%")
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: nil, battery: .charging, labels: nil),
                        "FICHERO_5836, nabíjí se")
         XCTAssertEqual(StatusText.pillAccessibility(name: n, percent: 80, battery: nil,

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T09:54:00Z'
+updated_date: '2026-12-23T10:07:47Z'
 labels:
   - funkce
 dependencies: []
@@ -35,3 +35,9 @@ Přehřátí: v původní aplikaci (Fichero 1.1.18, Flutter) nic o přehříván
 - [ ] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
 - [ ] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Zadání schváleno v Plannotatoru 2026-12-23. Mockup: https://claude.ai/artifact/HkPCGTn4M3Dpe72HKscWr5 stavy 67-95, čeká na schválení.
+<!-- SECTION:NOTES:END -->

@@ -1,13 +1,16 @@
 ---
 id: TASK-26
 title: Fronta štítků k tisku
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-21T16:22:24Z'
+updated_date: '2026-12-23T09:54:00Z'
 labels:
   - funkce
 dependencies: []
+documentation:
+  - docs/superpowers/specs/2026-12-23-label-queue-design.md
 ordinal: 26000
 ---
 

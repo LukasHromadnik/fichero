@@ -9,8 +9,8 @@ final class AppSettingsTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let s = AppSettings(defaults: defaults)
         XCTAssertNil(s.printerSerial)
-        s.printerSerial = "D263W172621686"
-        XCTAssertEqual(AppSettings(defaults: defaults).printerSerial, "D263W172621686")
+        s.printerSerial = "D263W0000001"
+        XCTAssertEqual(AppSettings(defaults: defaults).printerSerial, "D263W0000001")
         s.printerSerial = nil
         XCTAssertNil(AppSettings(defaults: defaults).printerSerial)
     }

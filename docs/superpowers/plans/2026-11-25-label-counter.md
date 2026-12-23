@@ -88,7 +88,7 @@
 
 - [ ] **Step 1: Failing tests:**
   - `testPrinterSerialPersists`, `testDeviceIDIsStable` (same id from two `AppSettings(defaults:)` on one suite, non-empty), different suites → different ids.
-  - `PrinterKeyTests`: `("D263W172621686","FICHERO_5836_BLE")→"D263W172621686"`, `("  ","FICHERO_5836_BLE")→"FICHERO_5836_BLE"`, `(nil,nil)→nil`, `(nil,"")→nil`.
+  - `PrinterKeyTests`: `("D263W0000001","FICHERO_5836_BLE")→"D263W0000001"`, `("  ","FICHERO_5836_BLE")→"FICHERO_5836_BLE"`, `(nil,nil)→nil`, `(nil,"")→nil`.
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3: Implement.** In `PrinterSession`:
   - `didBecomeReady`: if `p.identifier != settings.printerID` (before overwriting it) set `settings.printerSerial = nil`.

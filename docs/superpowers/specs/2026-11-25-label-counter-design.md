@@ -8,7 +8,7 @@ Vědět, kolik štítků zbývá v roli vložené v tiskárně, aby role nedošl
 
 ## Pojmy
 
-- **Tiskárna** — fyzická tiskárna rozpoznaná podle **sériového čísla** (např. `D263W172621686`). Bluetooth identifikátor nelze použít, protože iOS ho přiděluje každému zařízení jinak.
+- **Tiskárna** — fyzická tiskárna rozpoznaná podle **sériového čísla** (např. `D263W0000001`). Bluetooth identifikátor nelze použít, protože iOS ho přiděluje každému zařízení jinak.
 - **Role** — záznam „do tiskárny X byla vložena role s N štítky v čase T“. Platná je vždy nejnovější role dané tiskárny.
 - **Celkem** — počet štítků v platné roli, jak ho zadal uživatel.
 - **Použito** — součet úspěšných tisků na platnou roli ze všech zařízení uživatele.
@@ -239,7 +239,7 @@ Nahrazeno zadáním `2026-11-25-status-pill-design.md` (ikonka štítků místo 
 
 **7.1 Výpis do konzole**
 - Za předpokladu, že se tisk započítá nebo se založí role
-- Pak se do konzole zapíše řádek s prefixem `[STITKY]` (např. `counter D263W172621686 roll 120 used 34`)
+- Pak se do konzole zapíše řádek s prefixem `[STITKY]` (např. `counter D263W0000001 roll 120 used 34`)
 - A řádek se doplní do tabulky v `docs/DEBUGGING.md`
 
 **7.2 Chyba ukládání**

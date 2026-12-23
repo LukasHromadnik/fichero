@@ -52,7 +52,7 @@ Klíčová slova: **Za předpokladu** (výchozí stav), **Když** (akce), **Pak*
 **2.1 Zobrazení**
 - Za předpokladu, že aplikace zná sériové číslo tiskárny
 - Když otevřu Nastavení
-- Pak vidím řádek „ID zařízení“ s hodnotou, např. `D263W172621686`, šedě a neproporcionálním písmem (číslice stejně široké)
+- Pak vidím řádek „ID zařízení“ s hodnotou, např. `D263W0000001`, šedě a neproporcionálním písmem (číslice stejně široké)
 
 **2.2 Bez připojení**
 - Za předpokladu, že tiskárna není připojená, ale aplikace si sériové číslo pamatuje z dřívějška

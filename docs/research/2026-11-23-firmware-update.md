@@ -92,7 +92,7 @@ Odpověď (`analyzePacket`):
 
 ### Dotaz se SN (2026-11-23)
 
-- Tiskárna vrátila: model `D11s`, firmware `2.4.9`, SN `D263W172621686` (příkaz `10 FF 20 F2`, odpověď je čisté ASCII bez prefixu). Jméno v BLE inzerci je `FICHERO_5836_BLE`.
+- Tiskárna vrátila: model `D11s`, firmware `2.4.9`, SN `D263W0000001` (zde smyšlené; příkaz `10 FF 20 F2`, odpověď je čisté ASCII bez prefixu). Jméno v BLE inzerci je `FICHERO_5836_BLE`.
 - Odpověď serveru byla i se SN pořád `success` bez `data`. Vyzkoušené kombinace:
   - `bluetooth_name` = `FICHERO_5836` i `FICHERO_5836_BLE`;
   - `model` = `D11s` i prázdný;

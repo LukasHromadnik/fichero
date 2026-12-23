@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T10:31:22Z'
+updated_date: '2026-12-23T10:58:24Z'
 labels:
   - funkce
 dependencies: []
@@ -52,4 +52,6 @@ Implementováno ve větvi label-queue: QueueStore, QueuePrinter, dávka v Printe
 
 Mockup schválen 2026-12-23. Revize našla a opravila chybu: přepnutí Simulovat tisk během tisku fronty odebíralo nevytištěné štítky (6ac092b). Sada 230/230. Kritéria 7 a 8 čekají na ověření na iPhonu a iPadu.
 Odložené drobnosti: VoiceOver čte číslo záložky jako hodnotu tlačítek ve Frontě; obnovení stavu po připojení může smazat chybu právě spuštěného tisku; přepočet náhledů u dlouhé fronty (neměřeno); vibrace na konci fronty po Zastavit u posledního štítku nebo z jiné záložky; text u Simulovat tisk v Nastavení neplatí pro frontu; chybí test odpojení mezi štítky přes QueuePrinter.
+
+Ověřeno na iPhonu 15 Pro se skutečnou tiskárnou 2026-12-23: fronta se vytiskla. Nepotvrzeno: zamknutí displeje během tisku a sync s iPadem.
 <!-- SECTION:NOTES:END -->

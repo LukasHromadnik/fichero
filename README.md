@@ -37,56 +37,9 @@ So I wrote my own. Open the app, type, tap print. The interface is in Czech; *š
 - **iCloud sync.** The queue, history and label counter are stored with SwiftData and synced through CloudKit.
 - **Printer status.** Clear messages for an open cover, no paper or overheating, plus battery level, auto power-off and a count of labels left on the roll.
 
-## How it works
-
-```text
-LabelDoc ──► BlockLayout ──► 1-bit canvas ──► LabelBitmap ──┬──► packed raster ──► BLE ──► paper
- (text)      (auto-fit)      (240 × 96 dots)  (rotated,     │
-                                               calibrated)  └──► inverse transform ──► preview
-```
-
-**One bitmap, two outputs.** The preview is never drawn separately. `LabelBitmap.toCanvas` reverses the rotation and calibration applied by `fromCanvas`, so anything clipped on paper is clipped on screen too.
-
-**Printer protocol.** The app talks to the printer directly over CoreBluetooth. It checks the printer's status, streams the raster in small chunks with flow control, and waits for confirmation. I started from the community [protocol documentation](https://github.com/0xMH/fichero-printer), verified it on real hardware, and measured the feed and head offsets with test prints.
-
-**A fake printer.** The iOS Simulator has no Bluetooth, so debug builds include a simulated printer that answers the real byte commands. It can run out of paper, overheat, stop replying or disconnect in the middle of a print. The tests use it too.
-
-| Folder | Contents |
-|---|---|
-| `Stitky/Core` | Label model, layout, rendering, printer commands, print job |
-| `Stitky/BLE` | CoreBluetooth transport, connection rules, printer session |
-| `Stitky/Queue`, `History`, `Counter` | SwiftData models and their logic |
-| `Stitky/Fake` | Simulated printer (debug builds only) |
-| `Stitky/UI` | SwiftUI screens |
-| `StitkyTests` | 231 unit tests |
-
-## Try it without a printer
-
-You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-
-```sh
-brew install xcodegen
-xcodegen generate
-open Stitky.xcodeproj
-```
-
-In the scheme's **Run → Arguments**, add `-fakePrinter on` and run the app in a simulator. To start with a problem, use a value such as `"nopaper=1&battery=15"`. You can also change the state while the app is running:
-
-```sh
-xcrun simctl openurl booted "stitky://fake?cover=1"
-```
-
-All parameters are listed in [docs/DEBUGGING.md](docs/DEBUGGING.md) (in Czech).
-
-To run the app on your own iPhone, change the development team, bundle identifier and iCloud container in `project.yml`, and the container name in `HistoryContainer.swift`.
-
 ## Compatibility
 
 Tested with one printer: a Fichero sold as model D11s, firmware 2.4.9, with 30 × 14 mm labels. Niimbot D11 and D110 printers have similar names but use a different protocol and are not supported.
-
-## How it was built
-
-I built the app with [Claude Code](https://claude.com/claude-code). Larger features started as a written specification with given-when-then scenarios, followed by a plan, tests and code. The specifications and plans are in [`docs/superpowers`](docs/superpowers) (in Czech).
 
 ## Credits
 

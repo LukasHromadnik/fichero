@@ -13,6 +13,8 @@ struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.displayScale) private var displayScale
     @State private var confirmDeleteAll = false
+    /// Print swipes that couldn't print; triggers the haptic.
+    @State private var refusedCount = 0
     @StateObject private var quickPrint = QuickPrint()
 
     private var isReady: Bool { if case .ready = session.state { true } else { false } }
@@ -45,6 +47,7 @@ struct HistoryView: View {
             }
             .background(Color(.systemGroupedBackground))
             .sensoryFeedback(.success, trigger: quickPrint.printedCount)
+            .sensoryFeedback(.warning, trigger: refusedCount)
             .navigationTitle("Historie")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -87,14 +90,15 @@ struct HistoryView: View {
         .accessibilityValue(phase == .printing ? "Tisknu" : phase == .done ? "Vytištěno" : "")
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .swipeActions(edge: .leading, allowsFullSwipe: canPrint) {
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            // Never disabled, so it swipes just like delete; grey only says it can't print now.
             Button {
+                guard canPrint else { return refusePrint() }
                 Task { await quickPrint.print(label, session: session, settings: settings, in: context) }
             } label: {
                 Label("Tisk", systemImage: "printer")
             }
             .tint(canPrint ? Color.accentColor : Color.gray)
-            .disabled(!canPrint)
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
@@ -103,6 +107,12 @@ struct HistoryView: View {
                 Label("Smazat", systemImage: "trash")
             }
         }
+    }
+
+    /// The pill above the list says why; a printer that wasn't found is searched for again.
+    private func refusePrint() {
+        refusedCount += 1
+        if case .notFound = session.state { session.retry() }
     }
 
     private func run(_ op: () throws -> Void) {

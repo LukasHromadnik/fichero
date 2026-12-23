@@ -2,7 +2,7 @@
 
 > Tento dokument je jediný zdroj pravdy pro tuto funkci. Plán, testy i implementace se odvozují z něj. Co tu není, není součástí funkce.
 
-Úkol v backlogu: TASK-26
+Úkol v backlogu: TASK-26 · Schválený mockup: [Fichero Štítky – obrazovky](https://claude.ai/artifact/HkPCGTn4M3Dpe72HKscWr5#artboard-Queue), stavy 67–95
 
 ## Účel
 
@@ -62,6 +62,9 @@ Autor chce vytvářet štítky, i když není u tiskárny (na cestě, na iPadu v
 - Pak se zobrazí upozornění „Štítek se nepodařilo přidat do fronty“ s tlačítkem „OK“
 - A text v editoru zůstane
 
+**1.7 Vzhled tlačítka**
+- Pak je „Do fronty“ světle modré s modrým textem a „Tisk“ zůstává plně modré, takže je hlavní
+
 ### 2. Záložka Fronta
 
 **2.1 Umístění a počet**
@@ -102,6 +105,9 @@ Autor chce vytvářet štítky, i když není u tiskárny (na cestě, na iPadu v
 **2.8 Po novém spuštění**
 - Když aplikaci zavřu a znovu otevřu
 - Pak je fronta stejná, ve stejném pořadí
+
+**2.9 Bez nadpisu**
+- Pak záložka Fronta nemá nahoře nadpis, stejně jako záložka Tisk; vlevo je „Smazat vše“, vpravo „Vytisknout vše (5)“
 
 ### 3. Tisk fronty
 

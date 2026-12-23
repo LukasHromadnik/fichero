@@ -19,13 +19,13 @@ enum HistoryContainer {
         }
         for config in configs {
             do {
-                return try ModelContainer(for: HistoryLabel.self, LabelRoll.self, RollTally.self, configurations: config)
+                return try ModelContainer(for: HistoryLabel.self, LabelRoll.self, RollTally.self, QueuedLabel.self, configurations: config)
             } catch {
                 print("[STITKY] history container: \(error)")
             }
         }
         // In-memory without CloudKit cannot fail for a valid model.
-        return try! ModelContainer(for: HistoryLabel.self, LabelRoll.self, RollTally.self,
+        return try! ModelContainer(for: HistoryLabel.self, LabelRoll.self, RollTally.self, QueuedLabel.self,
                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 }

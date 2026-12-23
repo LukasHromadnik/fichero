@@ -18,6 +18,9 @@ struct MainView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var printedFlash = false
     @State private var printedCount = 0
+    /// Labels added to the queue; triggers the haptic.
+    @State private var queuedCount = 0
+    @State private var queueFailed = false
     @Environment(\.displayScale) private var displayScale
 
     private var box: CGRect { TextRenderer.box(spec: settings.spec, cal: settings.calibration) }
@@ -25,6 +28,9 @@ struct MainView: View {
     private var result: RenderResult {
         TextRenderer.render(doc, spec: settings.spec, cal: settings.calibration)
     }
+
+    /// This tab's own kind of print. While the queue prints, the editor stays usable.
+    private var printing: Bool { session.busy && !session.batchActive }
 
     var body: some View {
         let r = result
@@ -53,6 +59,10 @@ struct MainView: View {
             StatusBar(settings: settings, session: session, showsStatus: !editing)
         }
         .sensoryFeedback(.success, trigger: printedCount)
+        .sensoryFeedback(.success, trigger: queuedCount)
+        .alert("Štítek se nepodařilo přidat do fronty", isPresented: $queueFailed) {
+            Button("OK", role: .cancel) {}
+        }
         .onChange(of: picked) {
             guard let new = picked else { return }
             setDoc(new)
@@ -101,8 +111,9 @@ struct MainView: View {
     // MARK: Header
 
     private func header(_ r: RenderResult) -> some View {
-        HStack {
+        HStack(spacing: 10) {
             Spacer()
+            queueButton(r)
             printButton(r)
         }
     }
@@ -139,7 +150,7 @@ struct MainView: View {
                                                                         screenScale: Double(displayScale))),
                          overflow: !r.fits && !r.isEmpty,
                          placeholder: r.isEmpty ? "Prázdný štítek" : nil,
-                         highlight: session.busy ? nil : r.blockRects[doc.blocks[doc.clampedSelection(selection)].id])
+                         highlight: printing ? nil : r.blockRects[doc.blocks[doc.clampedSelection(selection)].id])
                 .padding(.vertical, 8)
         }
         .frame(maxWidth: .infinity)
@@ -152,8 +163,8 @@ struct MainView: View {
                                            uniquingKeysWith: { a, _ in a }),
                         box: box,
                         onClear: clearText)
-            .disabled(session.busy)
-            .opacity(session.busy ? 0.55 : 1)
+            .disabled(printing)
+            .opacity(printing ? 0.55 : 1)
     }
 
     /// Single place deciding what clearing does (spec: may change later).
@@ -167,7 +178,7 @@ struct MainView: View {
         if !r.fits && !r.isEmpty {
             Text(EditorText.overflow(doc))
                 .font(.subheadline).foregroundStyle(.red).padding(.horizontal, 4)
-        } else if session.busy {
+        } else if printing {
             footnote("Během tisku nejde text ani nastavení měnit")
         } else if printedFlash {
             footnote("Text zůstává – tiskni znovu, nebo ho smaž košem")
@@ -184,7 +195,27 @@ struct MainView: View {
         Text(s).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 4)
     }
 
-    // MARK: Bottom
+    // MARK: Buttons
+
+    /// Works without a printer and also while something prints.
+    private func queueButton(_ r: RenderResult) -> some View {
+        Button {
+            editing = false
+            do {
+                try QueueStore.add(doc, lengthMM: settings.spec.lengthMM, in: modelContext)
+                queuedCount += 1
+            } catch {
+                print("[STITKY] queue add: \(error)")
+                queueFailed = true
+            }
+        } label: {
+            ActionCapsule(style: r.canPrint ? .secondary : .disabled) {
+                Image(systemName: "tray")
+                Text("Do fronty")
+            }
+        }
+        .disabled(!r.canPrint)
+    }
 
     @ViewBuilder private func printButton(_ r: RenderResult) -> some View {
         let enabled = session.canPrint && r.canPrint && !printedFlash
@@ -208,8 +239,8 @@ struct MainView: View {
                 }
             }
         } label: {
-            HStack(spacing: 7) {
-                if session.busy {
+            ActionCapsule(style: printedFlash ? .success : enabled || printing ? .primary : .disabled) {
+                if printing {
                     ProgressView().controlSize(.small).tint(.white)
                     Text("Tisknu…")
                 } else if printedFlash {
@@ -220,19 +251,8 @@ struct MainView: View {
                     Text("Tisk")
                 }
             }
-            .font(.headline)
-            .padding(.leading, 14).padding(.trailing, 18)
-            .frame(minHeight: 44)
-            .foregroundStyle(enabled || session.busy || printedFlash ? Color.white : Color.secondary)
-            .background(buttonColor(enabled: enabled), in: Capsule())
         }
         .disabled(!enabled)
-    }
-
-    private func buttonColor(enabled: Bool) -> Color {
-        if printedFlash { return .green }
-        if enabled || session.busy { return .accentColor }
-        return Color(.systemGray4)
     }
 }
 

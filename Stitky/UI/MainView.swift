@@ -456,7 +456,7 @@ struct ErrorBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.circle").foregroundStyle(.red)
-            (Text(message).bold() + Text(StatusText.hint(for: message).map { " – \($0)" } ?? ""))
+            (Text(message).bold() + Text(verbatim: StatusText.hint(for: message).map { " – \($0)" } ?? ""))
                 .font(.subheadline)
                 .foregroundStyle(Color(red: 0.56, green: 0.12, blue: 0.08))
             Spacer(minLength: 0)

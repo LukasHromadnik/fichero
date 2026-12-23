@@ -34,6 +34,15 @@ final class FakePrinterStateTests: XCTestCase {
         XCTAssertEqual(s.printTime, .milliseconds(250))
     }
 
+    func testName() {
+        var s = FakePrinterState()
+        XCTAssertEqual(s.name, "FICHERO_FAKE")
+        XCTAssertEqual(s.apply(query: "name=FICHERO_5836"), ["fake name=FICHERO_5836"])
+        XCTAssertEqual(s.name, "FICHERO_5836")
+        s.apply(query: "name=")
+        XCTAssertEqual(s.name, "FICHERO_FAKE")
+    }
+
     func testInvalidIgnored() {
         var s = FakePrinterState()
         let log = s.apply(query: "foo=1&battery=abc&battery=101&cover=2&link=maybe")

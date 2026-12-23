@@ -15,7 +15,9 @@ struct FakePrinterState: Equatable {
     var dropOnPrint = false
     var connectDelay: Duration = .milliseconds(500)
     var printTime: Duration = .milliseconds(1500)
-    let name = "FICHERO_FAKE", model = "D11s", firmware = "2.4.9", serial = "FAKE00000001"
+    static let defaultName = "FICHERO_FAKE"
+    var name = defaultName
+    let model = "D11s", firmware = "2.4.9", serial = "FAKE00000001"
 
     /// Status byte for `10 FF 40` (bits as `PrinterStatus`).
     var statusByte: UInt8 {
@@ -62,6 +64,7 @@ struct FakePrinterState: Equatable {
         case "nopaper": guard let v = flag() else { return false }; noPaper = v
         case "overheat": guard let v = flag() else { return false }; overheat = v
         case "charging": guard let v = flag() else { return false }; charging = v
+        case "name": name = value.isEmpty ? Self.defaultName : value
         case "battery":
             guard let v = Int(value), (0...100).contains(v) else { return false }
             battery = v

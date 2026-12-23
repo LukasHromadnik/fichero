@@ -95,7 +95,7 @@ final class QueuePrinter: ObservableObject {
             started.insert(row.id)
             active = row.id
             let bitmap = TextRenderer.render(row.doc, spec: LabelSpec(lengthMM: row.lengthMM), cal: settings.calibration).bitmap
-            guard await session.printInBatch(bitmap) else {
+            guard await session.printInBatch(bitmap, simulate: simulated) else {
                 failed = true
                 break
             }

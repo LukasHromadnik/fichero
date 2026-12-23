@@ -277,7 +277,7 @@ final class PrinterSession: ObservableObject {
         busy = true
         lastError = nil
         defer { busy = false }
-        guard await send(bitmap) else { return false }
+        guard await send(bitmap, simulate: settings.simulatePrint) else { return false }
         await refreshStatus()
         return true
     }
@@ -295,9 +295,10 @@ final class PrinterSession: ObservableObject {
 
     /// Prints one label of the batch. Returns as soon as the printer confirms it, so the caller
     /// can record it at once; status and battery are read only in `endBatch`.
-    func printInBatch(_ bitmap: LabelBitmap) async -> Bool {
+    /// `simulate` comes from the caller, who records by the same value: the setting may change during the run.
+    func printInBatch(_ bitmap: LabelBitmap, simulate: Bool) async -> Bool {
         guard batchActive else { return false }
-        return await send(bitmap)
+        return await send(bitmap, simulate: simulate)
     }
 
     /// Releases the printer, then refreshes status without hiding the error that ended the batch.
@@ -308,10 +309,10 @@ final class PrinterSession: ObservableObject {
         await refreshStatus(updatingError: lastError == nil)
     }
 
-    private func send(_ bitmap: LabelBitmap) async -> Bool {
+    private func send(_ bitmap: LabelBitmap, simulate: Bool) async -> Bool {
         do {
             let r = try runner()
-            let steps = printSteps(bitmap: bitmap, density: settings.density, simulate: settings.simulatePrint)
+            let steps = printSteps(bitmap: bitmap, density: settings.density, simulate: simulate)
             try await serial { try await r.run(steps) }
             return true
         } catch let e as PrintError {

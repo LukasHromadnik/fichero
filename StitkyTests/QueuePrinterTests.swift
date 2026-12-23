@@ -144,7 +144,7 @@ final class QueuePrinterTests: XCTestCase {
         XCTAssertTrue(session.beginBatch())
         fake.apply(query: "link=off")
         let bitmap = TextRenderer.render("A", spec: LabelSpec(lengthMM: 30), cal: settings.calibration).bitmap
-        let printed = await session.printInBatch(bitmap)
+        let printed = await session.printInBatch(bitmap, simulate: false)
         XCTAssertFalse(printed)
         await session.endBatch()
         XCTAssertEqual(session.lastError, "Tiskárna se odpojila")
@@ -237,6 +237,28 @@ final class QueuePrinterTests: XCTestCase {
         settings.simulatePrint = false
         await printAll()
         XCTAssertEqual(try remaining(key), 98)
+    }
+
+    // 3.12: the run keeps the mode it started with, otherwise labels would leave the queue unprinted.
+    func testTurningSimulationOnDuringRunStillPrintsTheRest() async throws {
+        let a = try add("A"); try add("B")
+        let run = Task { await printAll() }
+        try await waitUntil { queue.phase(of: a) == .printing }
+        settings.simulatePrint = true
+        await run.value
+        XCTAssertEqual(rasterCount, 2)
+        XCTAssertEqual(try waiting(), [])
+    }
+
+    func testTurningSimulationOffDuringRunPrintsNothing() async throws {
+        let a = try add("A"); try add("B")
+        settings.simulatePrint = true
+        let run = Task { await printAll() }
+        try await waitUntil { queue.phase(of: a) == .printing }
+        settings.simulatePrint = false
+        await run.value
+        XCTAssertEqual(rasterCount, 0)
+        XCTAssertEqual(try waiting(), ["A", "B"])
     }
 
     private func remaining(_ key: String) throws -> Int? {

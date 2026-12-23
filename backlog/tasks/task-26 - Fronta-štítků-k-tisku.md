@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T10:25:31Z'
+updated_date: '2026-12-23T10:31:22Z'
 labels:
   - funkce
 dependencies: []
@@ -27,12 +27,12 @@ Přehřátí: v původní aplikaci (Fichero 1.1.18, Flutter) nic o přehříván
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Bez připojené tiskárny jde štítek přidat do fronty místo tisku
-- [ ] #2 Fronta přežije zavření a nové spuštění aplikace
-- [ ] #3 Připojení tiskárny samo nic nevytiskne, fronta se tiskne až tlačítkem
-- [ ] #4 Tlačítko vytiskne všechny štítky z fronty a vytištěné z fronty zmizí
-- [ ] #5 Štítek ve frontě jde smazat
-- [ ] #6 Když se tiskárna během fronty přehřeje nebo dojde papír, tisk se zastaví, nevytištěné štítky zůstanou ve frontě a jde pokračovat
+- [x] #1 Bez připojené tiskárny jde štítek přidat do fronty místo tisku
+- [x] #2 Fronta přežije zavření a nové spuštění aplikace
+- [x] #3 Připojení tiskárny samo nic nevytiskne, fronta se tiskne až tlačítkem
+- [x] #4 Tlačítko vytiskne všechny štítky z fronty a vytištěné z fronty zmizí
+- [x] #5 Štítek ve frontě jde smazat
+- [x] #6 Když se tiskárna během fronty přehřeje nebo dojde papír, tisk se zastaví, nevytištěné štítky zůstanou ve frontě a jde pokračovat
 - [ ] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
 - [ ] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
 <!-- AC:END -->
@@ -49,4 +49,7 @@ Viz docs/superpowers/plans/2026-12-23-label-queue.md: 1. úložiště, 2. tisk f
 Zadání schváleno v Plannotatoru 2026-12-23. Mockup: https://claude.ai/artifact/HkPCGTn4M3Dpe72HKscWr5 stavy 67-95, čeká na schválení.
 
 Implementováno ve větvi label-queue: QueueStore, QueuePrinter, dávka v PrinterSession, záložka Fronta. Ověřeno testy a na simulátoru s falešnou tiskárnou. Na zařízení zbývá: sync iPhone/iPad a dotištění po zamknutí displeje.
+
+Mockup schválen 2026-12-23. Revize našla a opravila chybu: přepnutí Simulovat tisk během tisku fronty odebíralo nevytištěné štítky (6ac092b). Sada 230/230. Kritéria 7 a 8 čekají na ověření na iPhonu a iPadu.
+Odložené drobnosti: VoiceOver čte číslo záložky jako hodnotu tlačítek ve Frontě; obnovení stavu po připojení může smazat chybu právě spuštěného tisku; přepočet náhledů u dlouhé fronty (neměřeno); vibrace na konci fronty po Zastavit u posledního štítku nebo z jiné záložky; text u Simulovat tisk v Nastavení neplatí pro frontu; chybí test odpojení mezi štítky přes QueuePrinter.
 <!-- SECTION:NOTES:END -->

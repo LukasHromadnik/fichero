@@ -23,6 +23,11 @@ enum TextRenderer {
             .insetBy(dx: CGFloat(innerMargin), dy: CGFloat(innerMargin))
     }
 
+    /// Same answer as `render(…).canPrint`, without drawing.
+    static func canPrint(_ doc: LabelDoc, spec: LabelSpec, cal: Calibration) -> Bool {
+        !doc.isEmpty && BlockLayout.compute(doc, box: box(spec: spec, cal: cal)).fits
+    }
+
     static func render(_ text: String, spec: LabelSpec, cal: Calibration) -> RenderResult {
         render(LabelDoc.fromLegacy(text), spec: spec, cal: cal)
     }

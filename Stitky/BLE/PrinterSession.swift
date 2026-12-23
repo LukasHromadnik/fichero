@@ -14,6 +14,8 @@ final class PrinterSession: ObservableObject {
     @Published private(set) var model: String?
     @Published private(set) var firmware: String?
     @Published private(set) var busy = false
+    /// A run of several labels is on; `busy` stays true between its labels, so nothing else can print.
+    @Published private(set) var batchActive = false
     @Published private(set) var charging = false
     /// Printer auto-off time in minutes; nil = not read yet or not connected.
     @Published private(set) var autoOff: Int?
@@ -275,11 +277,42 @@ final class PrinterSession: ObservableObject {
         busy = true
         lastError = nil
         defer { busy = false }
+        guard await send(bitmap) else { return false }
+        await refreshStatus()
+        return true
+    }
+
+    // MARK: Batch
+
+    /// Reserves the printer for several `printInBatch` calls. False when it can't print now.
+    func beginBatch() -> Bool {
+        guard canPrint else { return false }
+        busy = true
+        batchActive = true
+        lastError = nil
+        return true
+    }
+
+    /// Prints one label of the batch. Returns as soon as the printer confirms it, so the caller
+    /// can record it at once; status and battery are read only in `endBatch`.
+    func printInBatch(_ bitmap: LabelBitmap) async -> Bool {
+        guard batchActive else { return false }
+        return await send(bitmap)
+    }
+
+    /// Releases the printer, then refreshes status without hiding the error that ended the batch.
+    func endBatch() async {
+        guard batchActive else { return }
+        batchActive = false
+        busy = false
+        await refreshStatus(updatingError: lastError == nil)
+    }
+
+    private func send(_ bitmap: LabelBitmap) async -> Bool {
         do {
             let r = try runner()
             let steps = printSteps(bitmap: bitmap, density: settings.density, simulate: settings.simulatePrint)
             try await serial { try await r.run(steps) }
-            await refreshStatus()
             return true
         } catch let e as PrintError {
             lastError = e.message

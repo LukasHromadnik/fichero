@@ -22,6 +22,8 @@ Aplikace píše ladicí výpisy na standardní výstup s prefixem `[STITKY]` (`P
 | `counter <SN> roll <celkem> used <použito>` | Po započítaném tisku (simulovaný tisk se nepočítá) | `counter D263W172621686 roll 120 used 34` |
 | `counter <SN> new roll <celkem>` | Po založení nové role | `counter D263W172621686 new roll 120` |
 | `history …` | Chyba zápisu nebo mazání historie (tisk se tím neblokuje) | `history record: …` |
+| `queue printed <n> [failed\|stopped]` | Konec tisku fronty, `n` = potvrzené štítky | `queue printed 3 stopped` |
+| `queue …` | Chyba čtení, zápisu nebo mazání fronty | `queue add: …` |
 | `fake printer on` | Start s `-fakePrinter` (jen Debug) | `fake printer on` |
 | `fake <parametr>=<hodnota>` | Přijatý parametr z `-fakePrinter` nebo `stitky://fake?…` | `fake nopaper=1` |
 | `fake ignored <parametr>=<hodnota>` | Neznámý parametr nebo neplatná hodnota, stav se nemění | `fake ignored foo=1` |

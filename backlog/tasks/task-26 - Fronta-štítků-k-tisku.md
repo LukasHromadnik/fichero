@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T10:12:54Z'
+updated_date: '2026-12-23T10:25:31Z'
 labels:
   - funkce
 dependencies: []
@@ -47,4 +47,6 @@ Viz docs/superpowers/plans/2026-12-23-label-queue.md: 1. úložiště, 2. tisk f
 
 <!-- SECTION:NOTES:BEGIN -->
 Zadání schváleno v Plannotatoru 2026-12-23. Mockup: https://claude.ai/artifact/HkPCGTn4M3Dpe72HKscWr5 stavy 67-95, čeká na schválení.
+
+Implementováno ve větvi label-queue: QueueStore, QueuePrinter, dávka v PrinterSession, záložka Fronta. Ověřeno testy a na simulátoru s falešnou tiskárnou. Na zařízení zbývá: sync iPhone/iPad a dotištění po zamknutí displeje.
 <!-- SECTION:NOTES:END -->

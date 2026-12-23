@@ -1,11 +1,11 @@
 ---
 id: TASK-26
 title: Fronta štítků k tisku
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T16:17:09Z'
-updated_date: '2026-12-23T10:58:24Z'
+updated_date: '2026-12-23T11:24:24Z'
 labels:
   - funkce
 dependencies: []
@@ -33,8 +33,8 @@ Přehřátí: v původní aplikaci (Fichero 1.1.18, Flutter) nic o přehříván
 - [x] #4 Tlačítko vytiskne všechny štítky z fronty a vytištěné z fronty zmizí
 - [x] #5 Štítek ve frontě jde smazat
 - [x] #6 Když se tiskárna během fronty přehřeje nebo dojde papír, tisk se zastaví, nevytištěné štítky zůstanou ve frontě a jde pokračovat
-- [ ] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
-- [ ] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
+- [x] #7 Štítek přidaný do fronty na iPhonu se objeví ve frontě na iPadu a naopak
+- [x] #8 Štítek vytištěný nebo smazaný na jednom zařízení zmizí z fronty i na druhém
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -55,3 +55,11 @@ Odložené drobnosti: VoiceOver čte číslo záložky jako hodnotu tlačítek v
 
 Ověřeno na iPhonu 15 Pro se skutečnou tiskárnou 2026-12-23: fronta se vytiskla. Nepotvrzeno: zamknutí displeje během tisku a sync s iPadem.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Záložka Fronta: štítky se přidají i bez tiskárny a vytisknou jedním tlačítkem, fronta je společná pro iPhone a iPad. Z fronty zmizí jen štítek potvrzený tiskárnou nebo smazaný uživatelem.
+Ověřeno: 231 testů, simulátor s falešnou tiskárnou, skutečná tiskárna z iPhonu 15 Pro, sync s iPadem mini 6 (potvrzeno uživatelem 2026-12-23).
+Nepotvrzeno: dotištění štítku po zamknutí displeje. Odložené drobnosti jsou v poznámkách. Produkční CloudKit schéma řeší TASK-24.
+<!-- SECTION:FINAL_SUMMARY:END -->

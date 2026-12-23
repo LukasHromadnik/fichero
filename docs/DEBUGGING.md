@@ -64,6 +64,7 @@ Když je aplikace v popředí, iOS se před otevřením URL zeptá „Otevřít 
 | `reply` | `normal`, `none`, `reject` | `none` na nic neodpoví (vyprší čas), `reject` místo `OK` pošle `ERR` |
 | `drop` | `print` | při příštím tisku se odpojí uprostřed rastru (jen jednou) |
 | `name` | text, např. `FICHERO_5836` | jméno tiskárny (výchozí `FICHERO_FAKE`), projeví se při dalším připojení; aplikace přijme jen jména začínající `FICHERO` nebo `D11S` |
+| `serial` | text | ID zařízení (výchozí `FAKE00000001`), načte se při dalším připojení |
 | `connectDelay` | sekundy, např. `0.5` | za jak dlouho se po zapnutí najde |
 | `printTime` | sekundy, např. `1.5` | jak dlouho trvá tisk |
 | `reset` | `1` | vrátí výchozí stav, pak se použijí ostatní parametry |

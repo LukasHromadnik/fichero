@@ -337,6 +337,16 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo"
+          }
+        }
+      }
+    },
     "Empty label" : {
       "localizations" : {
         "cs" : {

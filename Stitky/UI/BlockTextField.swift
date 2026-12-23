@@ -13,7 +13,7 @@ struct BlockTextField: UIViewRepresentable {
     let onDeleteWhenEmpty: () -> Void
     let onFocus: () -> Void
     let onBlur: () -> Void
-    /// "Hotovo" in the keyboard toolbar.
+    /// "Done" in the keyboard toolbar.
     let onDone: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -31,11 +31,11 @@ struct BlockTextField: UIViewRepresentable {
         let toolbar = UIToolbar()
         toolbar.items = [
             UIBarButtonItem(systemItem: .flexibleSpace),
-            UIBarButtonItem(title: "Hotovo", style: .plain, target: context.coordinator,
+            UIBarButtonItem(title: String(localized: "Done"), style: .plain, target: context.coordinator,
                             action: #selector(Coordinator.done)),
         ]
         toolbar.sizeToFit()
-        // Transparent gap below the toolbar so "Hotovo" doesn't sit on the keyboard's top edge.
+        // Transparent gap below the toolbar so "Done" doesn't sit on the keyboard's top edge.
         let gap: CGFloat = 8
         let accessory = UIView(frame: CGRect(x: 0, y: 0, width: toolbar.bounds.width,
                                              height: toolbar.bounds.height + gap))

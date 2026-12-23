@@ -43,6 +43,14 @@ final class FakePrinterStateTests: XCTestCase {
         XCTAssertEqual(s.name, "FICHERO_FAKE")
     }
 
+    func testSerial() {
+        var s = FakePrinterState()
+        s.apply(query: "serial=D263W0000001")
+        XCTAssertEqual(s.serial, "D263W0000001")
+        s.apply(query: "serial=")
+        XCTAssertEqual(s.serial, "FAKE00000001")
+    }
+
     func testInvalidIgnored() {
         var s = FakePrinterState()
         let log = s.apply(query: "foo=1&battery=abc&battery=101&cover=2&link=maybe")

@@ -106,6 +106,7 @@ Projekt je veřejný na GitHubu, ale aplikace i screenshoty jsou jen česky. Apl
 | Velikost / Poloha | Size / Position |
 | Přidat text / Smazat vše | Add text / Clear all |
 | Prázdný štítek | Empty label |
+| Hotovo (nad klávesnicí) | Done |
 | Štítek se nepodařilo přidat do fronty | Couldn’t add the label to the queue |
 
 **3.4 Poznámky pod editorem**
@@ -225,6 +226,7 @@ Projekt je veřejný na GitHubu, ale aplikace i screenshoty jsou jen česky. Apl
 - Když aplikaci spustím s `-fakePrinter "name=FICHERO_5836"`
 - Pak se falešná tiskárna jmenuje `FICHERO_5836`
 - A bez parametru `name`, nebo s prázdnou hodnotou, se jmenuje `FICHERO_FAKE` jako dosud
+- A stejně funguje `serial` pro ID zařízení (výchozí `FAKE00000001`), aby na snímku Nastavení nebylo „FAKE“ (4.2)
 
 **4.8 Texty v README**
 - Pak je v nadpisu a popisku ikony „Fichero Labels“
